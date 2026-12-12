@@ -34,6 +34,10 @@ th,td { text-align:left; padding:9px 12px; border:1px solid var(--line); vertica
 th { background:var(--panel); font-weight:600; }
 td code { font-size:12.5px; }
 .note { padding:11px 14px; margin:14px 0; font-size:14px; background:#f7f9fc; border-left:3px solid #c3cede; border-radius:0 8px 8px 0; color:#3b434d; }
+figure { margin:22px 0; }
+figure img { display:block; width:100%; max-width:420px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+figcaption { margin-top:8px; font-size:13px; color:var(--dim); }
+figcaption b { color:var(--txt); font-weight:600; }
 .hit { background:#fff3c4; }
 footer { max-width:1180px; margin:0 auto; padding:0 24px 60px; font-size:13px; color:var(--dim); }
 @media (max-width:760px) {
@@ -58,6 +62,7 @@ footer { max-width:1180px; margin:0 auto; padding:0 24px 60px; font-size:13px; c
 <div class="layout">
 <nav>
   <a href="#intro">介绍</a>
+  <a href="#ui">界面</a>
   <a href="#overview">概览</a>
   <a href="#seg">段一览</a>
   <a href="#file">页面段 file</a>
@@ -86,6 +91,20 @@ footer { max-width:1180px; margin:0 auto; padding:0 24px 60px; font-size:13px; c
 <p>适合做的东西：站内工具的移动端入口、规则速查、标签查询、本地清单、计算器、脚本控制台，以及那些“用得上但犯不上为它开一个工程”的小应用。不适合做的东西也很清楚：需要复杂动画、需要接第三方 SDK、需要多进程或后台服务的东西，它给不了。</p>
 
 <p>当前版本 0.9.7，安装包在下方下载。语法随版本变化，以安装包里的实际实现为准。</p>
+</section>
+
+<section id="ui">
+<h2>界面</h2>
+<p>装好之后，主界面就是项目列表：每一项是一个文件夹，标题是文件夹名，下面一行写着多少个段、多少个文件。底部固定一条「＋ 新建 / 导入」。</p>
+<figure>
+<img src="images/app-projects.png" alt="项目列表">
+<figcaption><b>项目列表</b> · 段数和文件数直接列在项目名下面</figcaption>
+</figure>
+<p>进项目右上角点 ⚙，就是应用设置：桌面名字、包名后缀、版本名、版本号、图标，五项直接填，改完保存，重新编译才写进产物。</p>
+<figure>
+<img src="images/app-settings.png" alt="应用设置">
+<figcaption><b>应用设置</b> · 图标可以选本机图片，自动存成项目里的 icon.png</figcaption>
+</figure>
 </section>
 
 <section id="overview">
@@ -198,13 +217,14 @@ static int 计数 = 0;
 
 <section id="conf">
 <h2>应用配置</h2>
-<p>项目根的 <code>duiyu.conf</code>，五行：</p>
+<p>不用自己建文件。项目页右上角点 ⚙ 进「应用设置」，名字、包名后缀、版本名、版本号、图标五项直接填，保存时 App 会写进项目根的 <code>duiyu.conf</code>。</p>
+<p>文件里长这样，改的时候也可以直接动这个文件：</p>
 <pre><code>name=桌面显示的名字
 pkg=包名后缀
 ver=1.0
 code=1
 icon=icon.png</code></pre>
-<p>包名是 <code>com.duiyu.&lt;pkg&gt;</code>。图标只认 PNG，放项目根，<code>icon=</code> 留空用默认。</p>
+<p>包名是 <code>com.duiyu.&lt;pkg&gt;</code>。图标在设置页选本机图片即可，只认 PNG，存成项目根的 <code>icon.png</code>；<code>icon=</code> 留空用默认图标。</p>
 </section>
 
 <section id="trouble">
