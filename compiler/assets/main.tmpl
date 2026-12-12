@@ -1,0 +1,334 @@
+package com.duiyu.app;
+
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Looper;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.feinanshu.duiyucompiler.Engine;
+
+public class Main extends Activity {
+
+    private final List<String> stack = new ArrayList<String>();
+    private List<Engine.Seg> segs = new ArrayList<Engine.Seg>();
+    private FrameLayout host;
+{{GLOBALS}}
+
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        try {
+            build();
+        } catch (Throwable t) {
+            showError(t);
+        }
+    }
+
+    private void showError(Throwable t) {
+        StringBuilder sb = new StringBuilder("启动出错\n\n");
+        sb.append(t.toString()).append("\n");
+        StackTraceElement[] st = t.getStackTrace();
+        for (int i = 0; i < st.length && i < 12; i++) {
+            sb.append("  ").append(st[i].toString()).append("\n");
+        }
+        TextView tv = new TextView(this);
+        tv.setText(sb.toString());
+        tv.setTextSize(11);
+        tv.setPadding(30, 50, 30, 30);
+        setContentView(tv);
+    }
+
+    private void build() {
+        host = new FrameLayout(this);
+        host.setBackgroundColor(0xFFFCFDFF);
+        setContentView(host);
+        Engine.BRIDGE = new Engine.NativeBridge() {
+            public String call(String name, String[] args) {
+                return __jsCall(name, args);
+            }
+        };
+        Engine.Result r = Engine.parse(readSource());
+        segs = r.segs;
+        if (segs.isEmpty()) {
+            TextView t = new TextView(this);
+            t.setText("没有界面段");
+            t.setPadding(40, 60, 40, 40);
+            host.addView(t);
+            return;
+        }
+        show(segs.get(0).name, false);
+    }
+
+    private String readSource() {
+        try {
+            InputStream in = getAssets().open("app.duiyu");
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                o.write(buf, 0, n);
+            }
+            in.close();
+            return o.toString("UTF-8");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private Engine.Seg find(String name) {
+        for (int i = 0; i < segs.size(); i++) {
+            if (segs.get(i).name.equals(name)) {
+                return segs.get(i);
+            }
+        }
+        return null;
+    }
+
+    private void show(final String name, boolean push) {
+        final Engine.Seg s = find(name);
+        if (s == null) {
+            return;
+        }
+        if (push) {
+            stack.add(name);
+        }
+        if (s.web) {
+            showWeb(s);
+            return;
+        }
+        final Map<String, View> ids = new HashMap<String, View>();
+        Engine.Js js = new Engine.Js(this, ids);
+        js.load(s.script);
+        View v = Engine.render(this, s, ids, new Engine.Nav() {
+            public void go(String page) {
+                if (page != null && page.startsWith("java:")) {
+                    runNative(page.substring(5));
+                    return;
+                }
+                show(page, true);
+            }
+        });
+        ScrollView sv = new ScrollView(this);
+        sv.addView(v);
+        host.removeAllViews();
+        host.addView(sv);
+        js.fire("onLoad");
+    }
+
+    private void showWeb(Engine.Seg s) {
+        android.webkit.WebView wv = new android.webkit.WebView(this);
+        android.webkit.WebSettings ws = wv.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setUseWideViewPort(true);
+        ws.setLoadWithOverviewMode(true);
+        ws.setSupportZoom(false);
+        ws.setBuiltInZoomControls(false);
+        ws.setTextZoom(100);
+        wv.setBackgroundColor(0xFFFFFFFF);
+        wv.addJavascriptInterface(new WApi(), "native");
+        wv.setWebChromeClient(new android.webkit.WebChromeClient() {
+            public boolean onJsAlert(android.webkit.WebView v, String url, String msg, android.webkit.JsResult r) {
+                toast(msg);
+                r.confirm();
+                return true;
+            }
+
+            public boolean onJsConfirm(android.webkit.WebView v, String url, String msg, android.webkit.JsResult r) {
+                r.confirm();
+                return true;
+            }
+        });
+        wv.setWebViewClient(new android.webkit.WebViewClient() {
+            public boolean shouldOverrideUrlLoading(android.webkit.WebView v, String url) {
+                if (url != null && url.startsWith("duiyu://")) {
+                    String page = url.substring(8);
+                    if (page.startsWith("java:")) {
+                        runNative(page.substring(5));
+                    } else {
+                        show(page, true);
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
+        wv.loadDataWithBaseURL("https://duiyu.local/", s.raw, "text/html", "utf-8", null);
+        host.removeAllViews();
+        host.addView(wv, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    public String __webCall(String name, String[] args) {
+        try {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                return __jsCall(name, args);
+            }
+            final String[] out = new String[1];
+            final String n = name;
+            final String[] a = args;
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        out[0] = __jsCall(n, a);
+                    } catch (Throwable t) {
+                        out[0] = "ERR:" + t;
+                    }
+                    latch.countDown();
+                }
+            });
+            latch.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            return out[0] == null ? "" : out[0];
+        } catch (Throwable t) {
+            return "ERR:" + t;
+        }
+    }
+
+    public class WApi {
+{{WEBAPI}}
+    }
+
+    public void onBackPressed() {
+        if (stack.size() > 0) {
+            String back = stack.remove(stack.size() - 1);
+            show(back, false);
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private String __arg(String[] a, int i) {
+        if (a != null && i < a.length && a[i] != null) {
+            return a[i];
+        }
+        return "";
+    }
+
+    public String __jsCall(String name, String[] args) {
+{{JSDISPATCH}}
+        return "";
+    }
+
+    public void runNative(String n) {
+        runNative(n, new String[0]);
+    }
+
+    public void runNative(String n, String[] args) {
+        try {
+{{DISPATCH}}
+            toast("没有这个方法：" + n);
+        } catch (Throwable t) {
+            toast("出错：" + t);
+        }
+    }
+
+    public void toast(final String s) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                Toast.makeText(Main.this, s, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    public void store(String k, String v) {
+        getSharedPreferences("duiyu", MODE_PRIVATE).edit().putString(k, v).apply();
+    }
+
+    public String load(String k) {
+        return getSharedPreferences("duiyu", MODE_PRIVATE).getString(k, "");
+    }
+
+    public void copy(String s) {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("duiyu", s));
+        toast("已复制");
+    }
+
+    public void notify(String title, String text) {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("duiyu", "堆域", NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        Notification.Builder builder;
+        if (Build.VERSION.SDK_INT >= 26) {
+            builder = new Notification.Builder(this, "duiyu");
+        } else {
+            builder = new Notification.Builder(this);
+        }
+        nm.notify((int) System.currentTimeMillis(), builder.setSmallIcon(android.R.drawable.stat_notify_chat)
+                .setContentTitle(title).setContentText(text).build());
+    }
+
+    public String http(String url) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(12000);
+            c.setReadTimeout(20000);
+            int code = c.getResponseCode();
+            InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            StringBuilder sb = new StringBuilder();
+            if (is != null) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    sb.append(new String(buf, 0, n, "UTF-8"));
+                }
+                is.close();
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "错误：" + e;
+        }
+    }
+
+    public void write(String path, String text) {
+        try {
+            OutputStream o = new java.io.FileOutputStream(path);
+            o.write(text.getBytes("UTF-8"));
+            o.close();
+            toast("已写入 " + path);
+        } catch (Exception e) {
+            toast("写入失败：" + e);
+        }
+    }
+
+    public String read(String path) {
+        try {
+            java.io.FileInputStream in = new java.io.FileInputStream(path);
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                o.write(buf, 0, n);
+            }
+            in.close();
+            return o.toString("UTF-8");
+        } catch (Exception e) {
+            return "错误：" + e;
+        }
+    }
+
+{{NATIVES}}
+}

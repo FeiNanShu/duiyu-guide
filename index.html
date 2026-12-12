@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>堆域编译 · 语法指南</title>
+<style>
+:root { --txt:#1b1f24; --dim:#6b7480; --line:#dfe3e9; --bg:#ffffff; --panel:#f5f7fa; --accent:#1663c7; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--txt); background:var(--bg); line-height:1.7; }
+header { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 20px; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+header h1 { margin:0; font-size:17px; font-weight:700; letter-spacing:.3px; }
+header .sub { font-size:12px; color:var(--dim); }
+header .sp { flex:1; }
+#q { width:min(320px,52vw); padding:8px 12px; font-size:14px; color:var(--txt); background:var(--panel); border:1px solid var(--line); border-radius:9px; outline:none; }
+#q:focus { border-color:#b9cdf5; background:#fff; }
+header a.dl { font-size:13px; color:var(--accent); text-decoration:none; border:1px solid #cddffa; background:#f2f7ff; padding:7px 13px; border-radius:9px; white-space:nowrap; }
+.layout { display:flex; align-items:flex-start; max-width:1180px; margin:0 auto; }
+nav { position:sticky; top:64px; flex:0 0 200px; padding:22px 10px 40px 20px; font-size:14px; }
+nav a { display:block; padding:5px 8px; margin-bottom:2px; color:var(--dim); text-decoration:none; border-radius:7px; border-left:2px solid transparent; }
+nav a:hover { color:var(--txt); background:var(--panel); }
+nav a.on { color:var(--accent); border-left-color:var(--accent); background:#f2f7ff; }
+main { flex:1 1 auto; min-width:0; padding:22px 24px 80px; }
+section { margin-bottom:46px; scroll-margin-top:70px; }
+h2 { font-size:21px; margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+h3 { font-size:16px; margin:26px 0 10px; }
+h3 code { font-size:15px; background:var(--panel); padding:2px 7px; border-radius:6px; border:1px solid var(--line); }
+p { margin:10px 0; }
+code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13.5px; background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1px 5px; }
+pre { margin:14px 0; padding:14px 16px; overflow:auto; background:#fbfcfe; border:1px solid var(--line); border-radius:10px; }
+pre code { background:none; border:0; padding:0; font-size:13px; line-height:1.65; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+th,td { text-align:left; padding:9px 12px; border:1px solid var(--line); vertical-align:top; }
+th { background:var(--panel); font-weight:600; }
+td code { font-size:12.5px; }
+.note { padding:11px 14px; margin:14px 0; font-size:14px; background:#f7f9fc; border-left:3px solid #c3cede; border-radius:0 8px 8px 0; color:#3b434d; }
+.hit { background:#fff3c4; }
+footer { max-width:1180px; margin:0 auto; padding:0 24px 60px; font-size:13px; color:var(--dim); }
+@media (max-width:760px) {
+  .layout { display:block; }
+  nav { position:static; display:flex; gap:6px; overflow-x:auto; padding:12px 16px; border-bottom:1px solid var(--line); }
+  nav a { flex:0 0 auto; white-space:nowrap; border-left:0; border-bottom:2px solid transparent; }
+  nav a.on { border-left:0; border-bottom-color:var(--accent); }
+  main { padding:18px 16px 60px; }
+  h2 { font-size:19px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>堆域编译</h1>
+  <span class="sub">.duiyu 语法指南</span>
+  <span class="sp"></span>
+  <input id="q" type="search" placeholder="搜索：file、java、table、横屏…">
+  <a class="dl" href="https://github.com/FeiNanShu/duiyu-guide/releases/latest">下载安装包</a>
+</header>
+
+<div class="layout">
+<nav>
+  <a href="#intro">介绍</a>
+  <a href="#overview">概览</a>
+  <a href="#seg">段一览</a>
+  <a href="#file">页面段 file</a>
+  <a href="#web">页面段 web</a>
+  <a href="#java">Java 段</a>
+  <a href="#jfile">独立类</a>
+  <a href="#root">全局段</a>
+  <a href="#multi">多文件</a>
+  <a href="#conf">应用配置</a>
+  <a href="#trouble">排错</a>
+  <a href="#demo">最小示例</a>
+</nav>
+
+<main>
+
+<section id="intro">
+<h2>介绍</h2>
+<p>堆域编译是一个跑在安卓设备上的编译器。它把一种自己规定的纯文本格式 <code>.duiyu</code> 编成可以直接安装的 APK，整个过程在平板里完成，不需要电脑，不需要 Android Studio，也不需要连数据线。</p>
+
+<p>它存在的理由很直接：写安卓应用的门槛，从来不在想法上，在环境上。装 SDK、配 JDK、等 Gradle、处理签名，一圈下来想法已经凉了。堆域编译把这一整套压成一个 App——新建一个文件夹，写几段文字，点编译，装上去看效果，改一行再编，循环非常短。</p>
+
+<p>它没有发明新的界面描述语言。页面段里写的就是 HTML，样式就是 CSS，逻辑就是 JavaScript。会写网页的人几乎不用学新东西；只有需要碰系统能力的时候，才写一点 Java 挂上去。</p>
+
+<p><strong>产物不是网页壳。</strong> <code>[[file:]]</code> 段会被解析成原生 View 树，由引擎逐层构建，脚本走 Rhino 执行；只有 <code>[[web:]]</code> 段才真的进 WebView。所以一个小工具的启动、滚动、点击手感，和原生应用没有区别，包体也只有几百 KB。</p>
+
+<p>适合做的东西：站内工具的移动端入口、规则速查、标签查询、本地清单、计算器、脚本控制台，以及那些“用得上但犯不上为它开一个工程”的小应用。不适合做的东西也很清楚：需要复杂动画、需要接第三方 SDK、需要多进程或后台服务的东西，它给不了。</p>
+
+<p>当前版本 0.9.7，安装包在下方下载。语法随版本变化，以安装包里的实际实现为准。</p>
+</section>
+
+<section id="overview">
+<h2>概览</h2>
+<p>堆域编译把 <code>.duiyu</code> 文本编成 APK。文件里除了段，什么都不认：<strong>段外的内容会被静默丢弃</strong>，不报错、不渲染、不进包。</p>
+<p>一个段 = 一个页面，或一段 Java。页面有栈：启动显示第一个段，<code>go('名字')</code> 压栈切换，系统返回键出栈。</p>
+<div class="note">产物不是 WebView 壳：<code>[[file:]]</code> 段渲染成原生 View，只有 <code>[[web:]]</code> 段才进 WebView。</div>
+</section>
+
+<section id="seg">
+<h2>段一览</h2>
+<table>
+<tr><th>写法</th><th>里面放什么</th><th>编成什么</th></tr>
+<tr><td><code>[[web:名]] … [[/web]]</code></td><td>完整 HTML</td><td>WebView，真浏览器环境</td></tr>
+<tr><td><code>[[file:名]] … [[/file]]</code></td><td>HTML 子集 + <code>&lt;style&gt;</code> + <code>&lt;script&gt;</code></td><td>原生 View，脚本走 Rhino</td></tr>
+<tr><td><code>[[file:类名:java]] … [[/file]]</code></td><td>一整个 Java 类</td><td><code>com.duiyu.app</code> 包下的类</td></tr>
+<tr><td><code>[[java:名]] … [[/java]]</code></td><td>一个方法体</td><td>Main 里的方法</td></tr>
+<tr><td><code>[[root]] … [[/root]]</code></td><td>权限行 + 全局 Java</td><td>权限进清单，代码进 Main 类体</td></tr>
+<tr><td><code>[[include:文件名]]</code></td><td>引用同目录文件</td><td>合并进来</td></tr>
+<tr><td><code>[[import:文件名]]</code></td><td>引用 <code>_global/</code> 下的文件</td><td>合并进来</td></tr>
+</table>
+</section>
+
+<section id="file">
+<h2>页面段 file</h2>
+<p>原生渲染，不走 WebView。里面是三块：HTML、<code>&lt;style&gt;</code>、<code>&lt;script&gt;</code>，顺序不限。</p>
+
+<h3>支持的标签</h3>
+<pre><code>body div h1 h2 h3 h4 h5 h6 p ul li blockquote
+table tr td code span strong em a br hr input button row</code></pre>
+<p>没有 <code>section</code>、<code>header</code>、<code>nav</code> 这类现代标签，也没有 <code>class</code> 之外的布局能力。要两栏，用 <code>table</code> 一行两格，每格自动等宽；要横排，用 <code>row</code>。</p>
+
+<h3>支持的 CSS</h3>
+<pre><code>color  background  background-color
+font-size  font-weight  font-style  font-family
+border  border-radius  border-left
+padding  margin  margin-top  margin-bottom
+line-height  text-align</code></pre>
+<div class="note">没有 <code>width</code>、<code>height</code>、<code>flex</code>、<code>display</code>、<code>position</code>。宽度由父容器决定，<code>table</code> 的格子除外。</div>
+
+<h3>脚本接口</h3>
+<p>脚本是 Rhino，ES6 语法，可用的全局函数：</p>
+<table>
+<tr><th>函数</th><th>作用</th></tr>
+<tr><td><code>onLoad(fn)</code></td><td>页面渲染完执行</td></tr>
+<tr><td><code>onTap(id, fn)</code></td><td>点击带 id 的元素</td></tr>
+<tr><td><code>onChange(id, fn)</code></td><td>输入框内容变化</td></tr>
+<tr><td><code>setText(id, s)</code> / <code>text(id)</code></td><td>写 / 读文本</td></tr>
+<tr><td><code>setValue(id, s)</code> / <code>value(id)</code></td><td>写 / 读输入框</td></tr>
+<tr><td><code>setColor(id, c)</code></td><td>改文字颜色，如 <code>#c0271c</code></td></tr>
+<tr><td><code>setSize(id, n)</code></td><td>改字号</td></tr>
+<tr><td><code>setBg(id, c)</code></td><td>改背景色</td></tr>
+<tr><td><code>show(id)</code> / <code>hide(id)</code> / <code>toggle(id)</code></td><td>显隐</td></tr>
+<tr><td><code>go(名字)</code></td><td>切页，<code>go('java:方法名')</code> 直接调 Java</td></tr>
+<tr><td><code>toast(s)</code></td><td>弹提示</td></tr>
+<tr><td><code>store(k, v)</code> / <code>load(k)</code></td><td>本地存取值</td></tr>
+</table>
+</section>
+
+<section id="web">
+<h2>页面段 web</h2>
+<p>整段是完整 HTML，塞进 WebView，真 Chromium。<code>console</code>、<code>fetch</code>、<code>localStorage</code>、<code>CSS Grid</code> 全都能用。</p>
+<p>页面里可以用 <code>native.方法名()</code> 调回 Java——任何 <code>[[java:名]]</code> 都会自动变成 <code>native</code> 对象上的同名方法，参数和返回值都是字符串。</p>
+<pre><code>&lt;script&gt;
+native.toast('来自页面');
+&lt;/script&gt;</code></pre>
+<p><code>duiyu://页面名</code> 这种地址会被拦下来切页，<code>duiyu://java:方法名</code> 直接执行 Java 方法。</p>
+</section>
+
+<section id="java">
+<h2>Java 段</h2>
+<p>生成 Main 里的一个方法，能直接用 Activity 的成员，比如 <code>getActionBar()</code>、<code>setRequestedOrientation()</code>、<code>show()</code>。</p>
+<p>方法体里有 <code>return</code> 就当返回字符串，没有就是 void。带参数写成 <code>[[java:名:a,b]]</code>，生成 <code>String 名(String a, String b)</code>。</p>
+<pre><code>[[java:land]]
+android.app.ActionBar ab = getActionBar();
+if (ab != null) {
+    ab.hide();
+}
+setRequestedOrientation(0);
+[[/java]]</code></pre>
+</section>
+
+<section id="jfile">
+<h2>独立类 file:类名:java</h2>
+<p>一整个类，适合把长逻辑挪出去。自动补 <code>package com.duiyu.app;</code>，自己写的 <code>package</code> 行会被剥掉。</p>
+<pre><code>[[file:工具:java]]
+public class 工具 {
+    public static String 反转(String s) {
+        return new StringBuilder(s).reverse().toString();
+    }
+}
+[[/file]]</code></pre>
+</section>
+
+<section id="root">
+<h2>全局段 root</h2>
+<p>两件事：<code>android.permission.XXX</code> 开头（或 <code>permission XXX</code>）的行进清单；其余代码拼到 Main 的类体里，用来声明字段或静态块。</p>
+<pre><code>[[root]]
+android.permission.INTERNET
+android.permission.CAMERA
+static int 计数 = 0;
+[[/root]]</code></pre>
+</section>
+
+<section id="multi">
+<h2>多文件</h2>
+<p>项目 = 文件夹，可以放多个 <code>.duiyu</code>。同目录互相引用用 <code>[[include:工具]]</code>，公共库放项目根的 <code>_global/</code> 下用 <code>[[import:工具]]</code>，后缀 <code>.duiyu</code> 可省。</p>
+<div class="note"><strong>编译时文件夹里所有 <code>.duiyu</code> 都会被合并。</strong>两个文件里有同名 Java 方法，就会报 <code>Duplicate method</code>。</div>
+</section>
+
+<section id="conf">
+<h2>应用配置</h2>
+<p>项目根的 <code>duiyu.conf</code>，五行：</p>
+<pre><code>name=桌面显示的名字
+pkg=包名后缀
+ver=1.0
+code=1
+icon=icon.png</code></pre>
+<p>包名是 <code>com.duiyu.&lt;pkg&gt;</code>。图标只认 PNG，放项目根，<code>icon=</code> 留空用默认。</p>
+</section>
+
+<section id="trouble">
+<h2>排错</h2>
+<table>
+<tr><th>现象</th><th>原因</th></tr>
+<tr><td>编译失败 <code>Duplicate method X()</code></td><td>文件夹里有多个 <code>.duiyu</code>，同一个 Java 方法名出现两次</td></tr>
+<tr><td>什么都没显示</td><td>所有内容写在段外面了，或者段没有 <code>[[/file]]</code> 收尾</td></tr>
+<tr><td>界面只有一列</td><td>用了不支持的 CSS 布局属性，两栏要用 <code>table</code></td></tr>
+<tr><td>横屏不生效</td><td><code>duiyu.conf</code> 的 <code>orient</code> 只在命令行工具里生效，App 打包固定竖屏，要在 Java 里 <code>setRequestedOrientation(0)</code></td></tr>
+<tr><td>图标没换</td><td><code>icon=</code> 写的不是 PNG，或文件不在项目根</td></tr>
+</table>
+</section>
+
+<section id="demo">
+<h2>最小示例</h2>
+<pre><code>[[file:home]]
+&lt;div style="padding:12px; background:#f7f8fa;"&gt;
+  &lt;h2&gt;你好&lt;/h2&gt;
+  &lt;input id="name"&gt;&lt;/input&gt;
+  &lt;button id="ok"&gt;打招呼&lt;/button&gt;
+  &lt;p id="out"&gt;等待&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+h2 { font-size:18px; color:#1b1f24; }
+button { font-size:14px; background:#eef1f5; border:1px solid #c9ced6; border-radius:8px; padding:8px 16px; }
+p { font-size:15px; color:#4b5563; }
+&lt;/style&gt;
+
+&lt;script&gt;
+onTap('ok', function () {
+  setText('out', '你好，' + value('name'));
+});
+&lt;/script&gt;
+[[/file]]</code></pre>
+</section>
+
+</main>
+</div>
+
+<footer>堆域编译 · 语法随版本变动，以安装包内的实际实现为准。</footer>
+
+<script>
+var q = document.getElementById('q');
+var sections = [].slice.call(document.querySelectorAll('main section'));
+var links = [].slice.call(document.querySelectorAll('nav a'));
+
+q.addEventListener('input', function () {
+  var s = q.value.trim().toLowerCase();
+  sections.forEach(function (sec) {
+    var hit = !s || sec.textContent.toLowerCase().indexOf(s) >= 0;
+    sec.style.display = hit ? '' : 'none';
+    if (links.length) {
+      var a = links.filter(function (x) { return x.getAttribute('href') === '#' + sec.id; })[0];
+      if (a) { a.style.display = hit ? '' : 'none'; }
+    }
+  });
+});
+
+links.forEach(function (a) {
+  a.addEventListener('click', function () {
+    links.forEach(function (x) { x.classList.remove('on'); });
+    a.classList.add('on');
+  });
+});
+
+var io = null;
+if ('IntersectionObserver' in window) {
+  io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) { return; }
+      links.forEach(function (x) {
+        x.classList.toggle('on', x.getAttribute('href') === '#' + e.target.id);
+      });
+    });
+  }, { rootMargin: '-70px 0px -70% 0px' });
+  sections.forEach(function (s) { io.observe(s); });
+}
+</script>
+</body>
+</html>

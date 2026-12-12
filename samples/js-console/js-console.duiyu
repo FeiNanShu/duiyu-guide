@@ -1,0 +1,143 @@
+[[web:console]]
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JS 控制台</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #ffffff; }
+body { display: flex; flex-direction: column; font-family: system-ui, -apple-system, sans-serif; color: #1b1f24; }
+.bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #f2f4f7; border-bottom: 1px solid #d9dde3; }
+.bar .tt { font-size: 16px; font-weight: 600; }
+.bar .tip { font-size: 12px; color: #7a828c; }
+.bar .sp { flex: 1; }
+.main { flex: 1 1 auto; display: flex; min-height: 0; }
+.pane { flex: 1 1 50%; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pane.l { border-right: 1px solid #e3e7ec; }
+.head { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; color: #7a828c; background: #fafbfc; border-bottom: 1px solid #eef1f4; }
+#code { flex: 1 1 auto; width: 100%; border: 0; outline: 0; resize: none; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.55; color: #1b1f24; background: #fbfcfe; }
+.tools { flex: 0 0 auto; display: flex; gap: 8px; padding: 8px 12px; background: #ffffff; border-top: 1px solid #eef1f4; }
+.btn { flex: 0 0 auto; padding: 8px 18px; font-size: 14px; color: #1b1f24; background: #f2f4f7; border: 1px solid #c9ced6; border-radius: 8px; }
+.btn.go { background: #e8f0fe; border-color: #b9cdf5; }
+.btn:active { background: #e6eaf0; }
+#out { flex: 1 1 auto; overflow: auto; padding: 10px 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.6; background: #fbfcfe; }
+.row { padding: 2px 0; white-space: pre-wrap; word-break: break-all; }
+.row.in { color: #4b5563; }
+.row.ret { color: #1663c7; }
+.row.err { color: #c0271c; }
+.row.info { color: #7a828c; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="tt">JS 控制台</span>
+  <span class="tip" id="env">浏览器环境</span>
+  <span class="sp"></span>
+  <span class="tip" id="cnt">0 行</span>
+</div>
+<div class="main">
+  <div class="pane l">
+    <div class="head">输入</div>
+    <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="tools">
+      <button class="btn go" id="run">运行</button>
+      <button class="btn" id="demo">示例</button>
+      <button class="btn" id="clear">清空</button>
+    </div>
+  </div>
+  <div class="pane">
+    <div class="head">输出</div>
+    <div id="out"></div>
+  </div>
+</div>
+<script>
+var code = document.getElementById('code');
+var out = document.getElementById('out');
+var cnt = document.getElementById('cnt');
+var lines = 0;
+
+function push(text, cls) {
+  var d = document.createElement('div');
+  d.className = 'row ' + (cls || '');
+  d.textContent = text;
+  out.appendChild(d);
+  out.scrollTop = out.scrollHeight;
+  lines++;
+  cnt.textContent = lines + ' 行';
+}
+
+function fmt(v) {
+  if (v === undefined) { return 'undefined'; }
+  if (v === null) { return 'null'; }
+  if (typeof v === 'string') { return '"' + v + '"'; }
+  if (typeof v === 'function') { return 'ƒ ' + (v.name || 'anonymous') + '()'; }
+  if (typeof v === 'object') {
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+  return String(v);
+}
+
+function args2text(a) {
+  var s = [];
+  for (var i = 0; i < a.length; i++) { s.push(typeof a[i] === 'string' ? a[i] : fmt(a[i])); }
+  return s.join(' ');
+}
+
+function run() {
+  var src = code.value;
+  if (!src || !src.trim()) { push('// 空输入', 'info'); return; }
+  var shown = src.length > 3000 ? src.slice(0, 3000) + ' …' : src;
+  push('› ' + shown.replace(/\n/g, '\n  '), 'in');
+  var old = window.console;
+  window.console = {
+    log: function () { push(args2text(arguments), ''); },
+    info: function () { push(args2text(arguments), 'info'); },
+    warn: function () { push(args2text(arguments), 'info'); },
+    error: function () { push(args2text(arguments), 'err'); }
+  };
+  try {
+    var r = eval(src);
+    if (r !== undefined) { push('‹ ' + fmt(r), 'ret'); }
+  } catch (e) {
+    push('✗ ' + (e && e.stack ? String(e.stack).split('\n').slice(0, 3).join('\n  ') : String(e)), 'err');
+  } finally {
+    window.console = old;
+  }
+}
+
+document.getElementById('run').onclick = run;
+document.getElementById('clear').onclick = function () {
+  out.innerHTML = '';
+  lines = 0;
+  cnt.textContent = '0 行';
+};
+document.getElementById('demo').onclick = function () {
+  code.value = "var a = [5, 3, 9];\na.sort(function (x, y) { return x - y; });\nconsole.log('排序后', a.join(','));\n'a.length = ' + a.length;";
+  run();
+};
+
+code.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    run();
+  }
+});
+
+code.value = "// Ctrl+Enter 或点运行\nconsole.log('你好，堆域');\n1 + 1";
+push('就绪 · 页面跑在 WebView 里，console 直接可用', 'info');
+document.getElementById('env').textContent = 'WebView · ' + (navigator.userAgent.indexOf('Chrome') >= 0 ? 'Chromium' : 'Browser');
+try { native.land(); } catch (e) {}
+</script>
+</body>
+</html>
+[[/web]]
+
+[[java:land]]
+android.app.ActionBar ab = getActionBar();
+if (ab != null) {
+    ab.hide();
+}
+setRequestedOrientation(0);
+[[/java]]

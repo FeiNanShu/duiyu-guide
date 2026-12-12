@@ -1,0 +1,155 @@
+[[toc]]
+
+++ 概览
+
+堆域编译把 @@.duiyu@@ 文本编成 APK。文件里除了段，什么都不认：**段外的内容会被静默丢弃**，不报错、不渲染、不进包。
+
+一个段 = 一个页面，或一段 Java。页面有栈：启动显示第一个段，@@go('名字')@@ 压栈切换，系统返回键出栈。
+
+++ 段一览
+
+||~ 写法 ||~ 里面放什么 ||~ 编成什么 ||
+|| @@[[web:名]] … [[/web]]@@ || 完整 HTML || WebView，真浏览器环境 ||
+|| @@[[file:名]] … [[/file]]@@ || HTML 子集 + @@<style>@@ + @@<script>@@ || 原生 View，脚本走 Rhino ||
+|| @@[[file:类名:java]] … [[/file]]@@ || 一整个 Java 类 || @@com.duiyu.app@@ 包下的类 ||
+|| @@[[java:名]] … [[/java]]@@ || 一个方法体 || Main 里的方法 ||
+|| @@[[root]] … [[/root]]@@ || 权限行 + 全局 Java || 权限进清单，代码进 Main 类体 ||
+|| @@[[include:文件名]]@@ || 引用同目录文件 || 合并进来 ||
+|| @@[[import:文件名]]@@ || 引用 @@_global/@@ 下的文件 || 合并进来 ||
+
+++ 页面段
+
++++ @@[[file:名]]@@
+
+原生渲染，不走 WebView。里面是三块：HTML、@@<style>@@、@@<script>@@，顺序不限。
+
+支持的标签只有这些：
+
+[[code type="text"]]
+body div h1 h2 h3 h4 h5 h6 p ul li blockquote
+table tr td code span strong em a br hr input button row
+[[/code]]
+
+没有 @@section@@、@@header@@、@@nav@@ 这类现代标签，也没有 @@class@@ 之外的布局能力。要两栏，用 @@table@@ 一行两格，每格自动等宽；要横排，用 @@row@@。
+
+CSS 只认这些属性：
+
+[[code type="text"]]
+color  background  background-color
+font-size  font-weight  font-style  font-family
+border  border-radius  border-left
+padding  margin  margin-top  margin-bottom
+line-height  text-align
+[[/code]]
+
+**没有 @@width@@、@@height@@、@@flex@@、@@display@@、@@position@@。** 宽度由父容器决定，@@table@@ 的格子除外。
+
+脚本是 Rhino，ES6 语法，可用的全局函数：
+
+||~ 函数 ||~ 作用 ||
+|| @@onLoad(fn)@@ || 页面渲染完执行 ||
+|| @@onTap(id, fn)@@ || 点击带 id 的元素 ||
+|| @@onChange(id, fn)@@ || 输入框内容变化 ||
+|| @@setText(id, s)@@ / @@text(id)@@ || 写 / 读文本 ||
+|| @@setValue(id, s)@@ / @@value(id)@@ || 写 / 读输入框 ||
+|| @@setColor(id, c)@@ || 改文字颜色，如 @@#c0271c@@ ||
+|| @@setSize(id, n)@@ || 改字号 ||
+|| @@setBg(id, c)@@ || 改背景色 ||
+|| @@show(id)@@ / @@hide(id)@@ / @@toggle(id)@@ || 显隐 ||
+|| @@go(名字)@@ || 切页，@@go('java:方法名')@@ 直接调 Java ||
+|| @@toast(s)@@ || 弹提示 ||
+|| @@store(k, v)@@ / @@load(k)@@ || 本地存取值 ||
+
++++ @@[[web:名]]@@
+
+整段是完整 HTML，塞进 WebView，真 Chromium。@@console@@、@@fetch@@、@@localStorage@@、@@CSS Grid@@ 全都能用。
+
+页面里可以用 @@native.方法名()@@ 调回 Java——任何 @@[[java:名]]@@ 都会自动变成 @@native@@ 对象上的同名方法，参数和返回值都是字符串。
+
+[[code type="text"]]
+<script>
+native.toast('来自页面');
+</script>
+[[/code]]
+
+@@duiyu://页面名@@ 这种地址会被拦下来切页，@@duiyu://java:方法名@@ 直接执行 Java 方法。
+
+++ Java 段
+
++++ @@[[java:名]]@@
+
+生成 Main 里的一个方法，能直接用 Activity 的成员，比如 @@getActionBar()@@、@@setRequestedOrientation()@@、@@show()@@。
+
+方法体里有 @@return@@ 就当返回字符串，没有就是 void。带参数写成 @@[[java:名:a,b]]@@，生成 @@String 名(String a, String b)@@。
+
+[[code type="text"]]
+[[java:land]]
+android.app.ActionBar ab = getActionBar();
+if (ab != null) {
+    ab.hide();
+}
+setRequestedOrientation(0);
+[[/java]]
+[[/code]]
+
++++ @@[[file:类名:java]]@@
+
+一整个类，适合把长逻辑挪出去。自动补 @@package com.duiyu.app;@@，自己写的 @@package@@ 行会被剥掉。
+
++++ @@[[root]]@@
+
+两件事：@@android.permission.XXX@@ 开头（或 @@permission XXX@@）的行进清单；其余代码拼到 Main 的类体里，用来声明字段或静态块。
+
+++ 多文件
+
+项目 = 文件夹，可以放多个 @@.duiyu@@。同目录互相引用用 @@[[include:工具]]@@，公共库放项目根的 @@_global/@@ 下用 @@[[import:工具]]@@，后缀 @@.duiyu@@ 可省。
+
+**注意：编译时文件夹里所有 @@.duiyu@@ 都会被合并。** 两个文件里有同名 Java 方法，就会报 @@Duplicate method@@。
+
+++ 应用配置
+
+项目根的 @@duiyu.conf@@，五行：
+
+[[code type="text"]]
+name=桌面显示的名字
+pkg=包名后缀
+ver=1.0
+code=1
+icon=icon.png
+[[/code]]
+
+包名是 @@com.duiyu.<pkg>@@。图标只认 PNG，放项目根，@@icon=@@ 留空用默认。
+
+++ 排错
+
+||~ 现象 ||~ 原因 ||
+|| 编译失败 @@Duplicate method X()@@ || 文件夹里有多个 @@.duiyu@@，同一个 Java 方法名出现两次 ||
+|| 什么都没显示 || 所有内容写在段外面了，或者段没有 @@[[/file]]@@ 收尾 ||
+|| 界面只有一列 || 用了不支持的 CSS 布局属性，两栏要用 @@table@@ ||
+|| 横屏不生效 || @@duiyu.conf@@ 的 @@orient@@ 只在命令行工具里生效，App 打包固定竖屏，要在 Java 里 @@setRequestedOrientation(0)@@ ||
+|| 图标没换 || @@icon=@@ 写的不是 PNG，或文件不在项目根 ||
+
+++ 最小示例
+
+[[code type="text"]]
+[[file:home]]
+<div style="padding:12px; background:#f7f8fa;">
+  <h2>你好</h2>
+  <input id="name"></input>
+  <button id="ok">打招呼</button>
+  <p id="out">等待</p>
+</div>
+
+<style>
+h2 { font-size:18px; color:#1b1f24; }
+button { font-size:14px; background:#eef1f5; border:1px solid #c9ced6; border-radius:8px; padding:8px 16px; }
+p { font-size:15px; color:#4b5563; }
+</style>
+
+<script>
+onTap('ok', function () {
+  setText('out', '你好，' + value('name'));
+});
+</script>
+[[/file]]
+[[/code]]
