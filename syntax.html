@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FN 编译 · 语法速查</title>
+<style>
+:root{
+  --txt:#1A1606; --dim:#54460A; --line:#F6DE84; --bg:#FFFFFF; --panel:#FFF9E3;
+  --accent:#E0AC00; --accent-hi:#F9C700;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--txt);background:var(--bg);line-height:1.72}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(to bottom,#FFD82E,#F9C700);border-bottom:1px solid var(--accent);padding:10px 16px}
+.hrow{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto}
+header h1{margin:0;font-size:16px;font-weight:800;white-space:nowrap}
+header a.dl{margin-left:auto;font-size:12.5px;color:#1A1606;text-decoration:none;background:#fff;border:1px solid var(--accent);padding:6px 12px;border-radius:9px;font-weight:700;white-space:nowrap}
+.search{max-width:960px;margin:8px auto 0}
+.search input{width:100%;padding:9px 13px;font-size:14px;color:var(--txt);background:#fff;border:1px solid var(--accent);border-radius:10px;outline:none}
+.search input::placeholder{color:#9A8A50}
+.chips{max-width:960px;margin:8px auto 0;display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:0 0 auto;font-size:12.5px;padding:4px 11px;border-radius:999px;background:#FFEFB0;border:1px solid var(--line);color:#5A4A00;text-decoration:none;white-space:nowrap}
+main{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+h2{font-size:18px;margin:34px 0 6px;padding-bottom:7px;border-bottom:2px solid var(--line)}
+h2:first-of-type{margin-top:12px}
+p.lead{margin:6px 0 14px;color:var(--dim);font-size:13.5px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#FFF6C7;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.card{border:1px solid var(--line);border-radius:11px;background:#fff;margin:10px 0;overflow:hidden}
+.card h4{margin:0;padding:9px 13px;font-size:14px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card pre{margin:0;padding:12px 14px;overflow-x:auto;background:#FFFDF5}
+.card pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.65;display:block;white-space:pre}
+.card .why{padding:8px 13px;font-size:12.5px;color:var(--dim);border-top:1px dashed var(--line)}
+.k{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid;font-weight:400;white-space:nowrap}
+.k.ok{color:#2E6B00;background:#EDFBE0;border-color:#BFE39A}
+.k.warn{color:#8A5A00;background:#FFF4D6;border-color:#F0D68A}
+.k.no{color:#8A1F1F;background:#FDECEC;border-color:#F0B9B9}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);font-weight:700}
+.note{padding:10px 13px;margin:12px 0;font-size:13px;background:#FFF9E3;border-left:3px solid var(--accent-hi);border-radius:0 8px 8px 0;color:var(--dim)}
+.hide{display:none}
+.empty{display:none;padding:24px 0;color:var(--dim);font-size:14px;text-align:center}
+.toastbar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1A1606;color:#FFE57A;font-size:13px;padding:8px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:50}
+.toastbar.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{max-width:960px;margin:0 auto;padding:0 16px 50px;font-size:12.5px;color:var(--dim)}
+footer a{color:var(--accent)}
+@media(max-width:600px){main{padding:18px 13px 70px}h2{font-size:17px}.card pre code{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>语法速查</h1>
+    <a class="dl" href="./pro.html">完整介绍</a>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="搜：按钮、居中、切页、server、报错…"></div>
+  <div class="chips">
+    <a class="chip" href="#a1">骨架</a>
+    <a class="chip" href="#a2">段</a>
+    <a class="chip" href="#a3">布局</a>
+    <a class="chip" href="#a4">单位颜色</a>
+    <a class="chip" href="#a5">文字</a>
+    <a class="chip" href="#a6">控件</a>
+    <a class="chip" href="#a7">列表表格</a>
+    <a class="chip" href="#a8">图视频</a>
+    <a class="chip" href="#a9">选择器</a>
+    <a class="chip" href="#b1">事件</a>
+    <a class="chip" href="#b2">读写</a>
+    <a class="chip" href="#b3">跳转</a>
+    <a class="chip" href="#b4">网络</a>
+    <a class="chip" href="#b5">server</a>
+    <a class="chip" href="#b6">Java</a>
+    <a class="chip" href="#b7">模板</a>
+    <a class="chip" href="#b8">conf</a>
+    <a class="chip" href="#c1">坑</a>
+    <a class="chip" href="#c2">报错</a>
+  </div>
+</header>
+
+<main>
+
+  <h2 id="a1">一、最小骨架</h2>
+  <p class="lead">一个能跑的应用就这么多。复制改字即可。</p>
+  <div class="card">
+    <h4>整份文件</h4>
+<pre><code>[[file:首页]]
+&lt;div class="wrap"&gt;
+  &lt;h1&gt;你好&lt;/h1&gt;
+  &lt;p id="tip"&gt;点下面的按钮&lt;/p&gt;
+  &lt;button id="go"&gt;点我&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.wrap{display:flex;flex-direction:column;gap:12px;padding:20px}
+&lt;/style&gt;
+
+&lt;script&gt;
+onTap('go', function () {
+  setText('tip', '被点了');
+  toast('好');
+});
+&lt;/script&gt;
+[[/file]]</code></pre>
+    <div class="why">页面段名（首页）就是切页用的名字。第一段自动当启动页。</div>
+  </div>
+
+  <h2 id="a2">二、段一览</h2>
+  <p class="lead">段外的东西编译时直接丢，不报错也不显示。</p>
+  <table>
+    <tr><th>写法</th><th>用途</th></tr>
+    <tr><td><code>[[file:名]]</code></td><td>原生页面：HTML + style + script</td></tr>
+    <tr><td><code>[[web:名]]</code></td><td>WebView 网页，能跑完整前端</td></tr>
+    <tr><td><code>[[java:名]]</code></td><td>一个方法体，注入 Main</td></tr>
+    <tr><td><code>[[java:名:a,b]]</code></td><td>带两个 String 参数的方法</td></tr>
+    <tr><td><code>[[file:类名:java]]</code></td><td>整个 Java 类</td></tr>
+    <tr><td><code>[[service:类名]]</code></td><td>Service，自动进清单</td></tr>
+    <tr><td><code>[[receiver:类名:动作]]</code></td><td>Receiver，自动注册</td></tr>
+    <tr><td><code>[[root]]</code></td><td>权限 + 全局字段</td></tr>
+    <tr><td><code>[[asset:文件名]]</code></td><td>Base64 解出文件</td></tr>
+    <tr><td><code>[[server …]]</code></td><td>内联后端读写</td></tr>
+    <tr><td><code>[[conf]]</code></td><td>内联配置</td></tr>
+    <tr><td><code>[[include:文件]]</code></td><td>同目录合并</td></tr>
+    <tr><td><code>[[import:文件]]</code></td><td><code>_global/</code> 合并</td></tr>
+    <tr><td><code>[[# 注释]]</code></td><td>整行丢弃</td></tr>
+  </table>
+
+  <h2 id="a3">三、布局</h2>
+  <p class="lead">没有 CSS Grid，横竖排一律 flex。</p>
+
+  <div class="card">
+    <h4>纵向堆叠 <span class="k ok">常用</span></h4>
+<pre><code>&lt;div style="display:flex;flex-direction:column;gap:12px"&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>横向排列 <span class="k ok">常用</span></h4>
+<pre><code>&lt;div style="display:flex;flex-direction:row;align-items:center;gap:10px"&gt;</code></pre>
+    <div class="why">不给 flex-direction 也默认横排。</div>
+  </div>
+
+  <div class="card">
+    <h4>水平居中（元素居中）</h4>
+<pre><code>&lt;div style="display:flex;justify-content:center"&gt;…&lt;/div&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>水平居中（文字居中）</h4>
+<pre><code>&lt;p style="text-align:center"&gt;居中&lt;/p&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>正中一个方块</h4>
+<pre><code>&lt;div style="display:flex;align-items:center;justify-content:center;height:100%"&gt;
+  &lt;div class="box"&gt;中间&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    <div class="why">height:100% 只认这一个百分比，等于撑满父级。</div>
+  </div>
+
+  <div class="card">
+    <h4>两端对齐</h4>
+<pre><code>&lt;div style="display:flex;justify-content:space-between;align-items:center"&gt;
+  &lt;span&gt;左&lt;/span&gt;&lt;span&gt;右&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>等分 / 占满剩余</h4>
+<pre><code>&lt;div style="display:flex;gap:8px"&gt;
+  &lt;div style="flex:1"&gt;等分一&lt;/div&gt;
+  &lt;div style="flex:1"&gt;等分二&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div style="flex:1"&gt;占满剩下的&lt;/div&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>两栏（表格法）<span class="k ok">稳</span></h4>
+<pre><code>&lt;table&gt;&lt;tr&gt;
+  &lt;td&gt;左栏&lt;/td&gt;
+  &lt;td&gt;右栏&lt;/td&gt;
+&lt;/tr&gt;&lt;/table&gt;</code></pre>
+    <div class="why">两格天然等宽，比 flex 在某些旧机型上更稳。</div>
+  </div>
+
+  <div class="card">
+    <h4>吸底按钮 / 悬浮层</h4>
+<pre><code>&lt;div style="position:fixed;left:0;right:0;bottom:0;padding:12px"&gt;
+  &lt;button&gt;保存&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    <div class="why">position 只认 absolute 和 fixed，脱离文档流后要自己给 left/right/top/bottom。</div>
+  </div>
+
+  <div class="card">
+    <h4>吸顶标题栏</h4>
+<pre><code>&lt;div style="position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;padding:0 14px"&gt;
+  标题
+&lt;/div&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>卡片 <span class="k ok">常用</span></h4>
+<pre><code>&lt;div style="background:#fff;border:1px solid #EEE;border-radius:12px;padding:14px"&gt;…&lt;/div&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>阴影</h4>
+<pre><code>box-shadow: 0 2px 8px #00000014;</code></pre>
+    <div class="why">只认这一个写法（x y 模糊 颜色），不支持 inset、多值叠加。</div>
+  </div>
+
+  <div class="note">不是 flex 容器里，<code>div</code> 默认就是块级、独占一行；要并排只有两种可能：父级 flex，或 <code>table</code>。</div>
+
+  <h2 id="a4">四、单位与颜色</h2>
+  <table>
+    <tr><th>单位</th><th>含义</th><th>例</th></tr>
+    <tr><td>裸数字</td><td>dp，跟屏幕密度走</td><td><code>16</code></td></tr>
+    <tr><td><code>px</code></td><td>物理像素</td><td><code>16px</code></td></tr>
+    <tr><td><code>em</code></td><td>相对父级字号</td><td><code>1.2em</code></td></tr>
+    <tr><td><code>rem</code></td><td>相对 16</td><td><code>1.5rem</code> = 24</td></tr>
+    <tr><td><code>vw</code> <code>vh</code></td><td>屏宽 / 屏高的百分比</td><td><code>50vw</code></td></tr>
+    <tr><td><code>pt</code></td><td>磅</td><td><code>12pt</code></td></tr>
+    <tr><td><code>%</code></td><td>高度只认 100%，其余按数值</td><td><code>100%</code></td></tr>
+  </table>
+
+  <div class="card">
+    <h4>行高三写法</h4>
+<pre><code>line-height: 1.6;      /* 倍数 */
+line-height: 160%;     /* 按字号算 */
+line-height: 24px;     /* 固定值 */</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>颜色</h4>
+<pre><code>color: #c0271c;
+color: #fc0;
+color: #80ff0000;          /* 半透明红 */
+color: rgb(192, 39, 28);
+color: rgba(192, 39, 28, .5);
+color: rgba(192, 39, 28, 128);
+color: transparent;</code></pre>
+    <div class="why">也认 47 个常用色名：red、white、black、gray、orange、gold、teal、navy… 写不准就用十六进制。</div>
+  </div>
+
+  <h2 id="a5">五、文字</h2>
+  <table>
+    <tr><th>要的效果</th><th>写法</th></tr>
+    <tr><td>字号</td><td><code>font-size:16</code></td></tr>
+    <tr><td>加粗</td><td><code>font-weight:bold</code> 或 <code>&lt;strong&gt;</code></td></tr>
+    <tr><td>斜体</td><td><code>font-style:italic</code> 或 <code>&lt;em&gt;</code></td></tr>
+    <tr><td>字色</td><td><code>color:#333</code></td></tr>
+    <tr><td>行高</td><td><code>line-height:1.7</code></td></tr>
+    <tr><td>字距</td><td><code>letter-spacing:1</code></td></tr>
+    <tr><td>下划线 / 删除线</td><td><code>text-decoration:underline</code> <code>line-through</code></td></tr>
+    <tr><td>左中右</td><td><code>text-align:left|center|right</code></td></tr>
+    <tr><td>超长省略</td><td>不支持，靠 <code>max-width</code> + 自己截字符串</td></tr>
+  </table>
+  <div class="card">
+    <h4>标题与正文搭配</h4>
+<pre><code>&lt;h2 style="font-size:18;margin:0 0 6px"&gt;标题&lt;/h2&gt;
+&lt;p style="font-size:13;color:#888;line-height:1.6"&gt;说明文字&lt;/p&gt;</code></pre>
+  </div>
+
+  <h2 id="a6">六、控件</h2>
+
+  <div class="card">
+    <h4>按钮 <span class="k ok">常用</span></h4>
+<pre><code>&lt;button id="ok"&gt;确定&lt;/button&gt;
+&lt;button disabled&gt;不可点&lt;/button&gt;
+&lt;button onclick="第二页"&gt;直接跳页&lt;/button&gt;</code></pre>
+    <div class="why">onclick 写页面名就跳页，不用写脚本。disabled 会变灰且点不动。</div>
+  </div>
+
+  <div class="card">
+    <h4>主按钮配色</h4>
+<pre><code>&lt;button style="background:#F9C700;color:#1A1606;border-radius:10px;height:44px;font-size:16"&gt;保存&lt;/button&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>单行输入</h4>
+<pre><code>&lt;input id="name" type="text" placeholder="请输入名字"&gt;
+&lt;input id="pw" type="password" placeholder="密码"&gt;
+&lt;input id="tel" type="tel" placeholder="手机号"&gt;
+&lt;input id="num" type="number" placeholder="数量"&gt;</code></pre>
+    <div class="why">type 决定弹什么键盘。maxlength 限长，readonly 只读，value 预填。</div>
+  </div>
+
+  <div class="card">
+    <h4>多行输入</h4>
+<pre><code>&lt;textarea id="msg" rows="4" placeholder="说点什么"&gt;&lt;/textarea&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>开关</h4>
+<pre><code>&lt;input id="sw" type="checkbox" checked&gt;</code></pre>
+    <div class="why">checkbox 在原生页面里渲染成开关；checked 是初始状态。</div>
+  </div>
+
+  <div class="card">
+    <h4>单选互斥</h4>
+<pre><code>&lt;input type="radio" name="sex" value="男" checked&gt;男
+&lt;input type="radio" name="sex" value="女"&gt;女</code></pre>
+    <div class="why">name 相同的自动互斥。</div>
+  </div>
+
+  <div class="card">
+    <h4>滑块</h4>
+<pre><code>&lt;input id="vol" type="range" min="0" max="100" value="50"&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>下拉</h4>
+<pre><code>&lt;select id="city"&gt;
+  &lt;option&gt;北京&lt;/option&gt;
+  &lt;option selected&gt;上海&lt;/option&gt;
+  &lt;option&gt;广州&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+    <div class="why">value() 拿选项文字，index() 拿下标（0 开始）。</div>
+  </div>
+
+  <div class="card">
+    <h4>进度与加载</h4>
+<pre><code>&lt;progress value="60" max="100"&gt;&lt;/progress&gt;
+&lt;spinner&gt;&lt;/spinner&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>点击标签聚焦输入框</h4>
+<pre><code>&lt;label for="name"&gt;名字&lt;/label&gt;
+&lt;input id="name"&gt;</code></pre>
+  </div>
+
+  <h2 id="a7">七、列表与表格</h2>
+
+  <div class="card">
+    <h4>圆点列表</h4>
+<pre><code>&lt;ul&gt;
+  &lt;li&gt;第一条&lt;/li&gt;
+  &lt;li&gt;第二条&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>自动编号</h4>
+<pre><code>&lt;ol&gt;
+  &lt;li&gt;第一步&lt;/li&gt;
+  &lt;li&gt;第二步&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+    <div class="why">自动出现 1. 2.，不用手写。</div>
+  </div>
+
+  <div class="card">
+    <h4>表格</h4>
+<pre><code>&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;项目&lt;/th&gt;&lt;th&gt;值&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;金币&lt;/td&gt;&lt;td&gt;120&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>跨列 <span class="k warn">只有 colspan</span></h4>
+<pre><code>&lt;tr&gt;&lt;td colspan="2"&gt;合并两列&lt;/td&gt;&lt;/tr&gt;</code></pre>
+    <div class="why">rowspan 不支持，纵向合并要拆成多个 table。</div>
+  </div>
+
+  <div class="card">
+    <h4>用模板批量生成列表 <span class="k ok">推荐</span></h4>
+<pre><code>[[var:菜单=首页,存档,设置]]
+
+[[each:菜单]]
+&lt;button class="m"&gt;{{item}}&lt;/button&gt;
+[[/each]]</code></pre>
+    <div class="why">运行时没有 appendChild，批量内容要在编译期用 each 展开。</div>
+  </div>
+
+  <h2 id="a8">八、图片与视频</h2>
+
+  <div class="card">
+    <h4>图片</h4>
+<pre><code>&lt;img src="logo.png"&gt;
+&lt;img src="scenes/level0.jpg" style="width:100%;border-radius:10px"&gt;</code></pre>
+    <div class="why">图片放项目任意位置，编译时统一收进 assets/img，路径按项目内的相对路径写。</div>
+  </div>
+
+  <div class="card">
+    <h4>视频</h4>
+<pre><code>&lt;video src="intro.mp4" controls autoplay loop muted&gt;&lt;/video&gt;</code></pre>
+    <div class="why">支持 mp4 m3u8 ts webm mkv mov，进 assets/media。</div>
+  </div>
+
+  <div class="card">
+    <h4>流式播放</h4>
+<pre><code>&lt;stream id="live" src="http://…/live.m3u8"&gt;&lt;/stream&gt;</code></pre>
+  </div>
+
+  <h2 id="a9">九、选择器</h2>
+  <table>
+    <tr><th>写法</th><th>例</th><th>选中</th></tr>
+    <tr><td>标签</td><td><code>p{}</code></td><td>所有 p</td></tr>
+    <tr><td>类</td><td><code>.card{}</code></td><td>class 含 card</td></tr>
+    <tr><td>id</td><td><code>#title{}</code></td><td>那一个</td></tr>
+    <tr><td>后代</td><td><code>.card p{}</code></td><td>card 里所有 p</td></tr>
+    <tr><td>直接子级</td><td><code>.card &gt; p{}</code></td><td>只第一层</td></tr>
+    <tr><td>紧邻</td><td><code>h2 + p{}</code></td><td>紧跟 h2 的那个 p</td></tr>
+    <tr><td>同级全部</td><td><code>h2 ~ p{}</code></td><td>h2 之后所有 p</td></tr>
+    <tr><td>有属性</td><td><code>[disabled]{}</code></td><td>带这个属性的</td></tr>
+    <tr><td>属性等于</td><td><code>[type=text]{}</code></td><td></td></tr>
+    <tr><td>开头 / 结尾 / 包含</td><td><code>[href^=http]{}</code> <code>[src$=.png]{}</code> <code>[class*=btn]{}</code></td><td></td></tr>
+    <tr><td>按词 / 按连字符</td><td><code>[lang~=zh]{}</code> <code>[lang|=zh]{}</code></td><td></td></tr>
+    <tr><td>按下 / 聚焦</td><td><code>.b:active{}</code> <code>input:focus{}</code></td><td></td></tr>
+    <tr><td>伪元素</td><td><code>.b::before{content:"▸"}</code></td><td>插在文字首尾</td></tr>
+  </table>
+  <div class="note">多条用逗号分开就是「任一命中」：<code>h1,h2,h3{color:#111}</code>。CSS 里后面的规则覆盖前面，同一条里写后面的属性也一样。</div>
+
+  <h2 id="b1">十、事件</h2>
+
+  <div class="card">
+    <h4>点一下就干点什么 <span class="k ok">最常用</span></h4>
+<pre><code>onTap('btn', function () {
+  toast('点了');
+});</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>输入变化</h4>
+<pre><code>onChange('name', function (v) {
+  setText('echo', '你输入：' + v);
+});</code></pre>
+    <div class="why">输入框、开关、下拉、滑块都会触发。change 会向祖先冒泡，绑在容器 id 上也能收到子控件的变更。</div>
+  </div>
+
+  <div class="card">
+    <h4>页面加载完再做</h4>
+<pre><code>onLoad(function () {
+  setText('tip', '准备好了');
+});</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>等某个元素就绪</h4>
+<pre><code>onReady('list', function (el) {
+  el.style.color = '#c0271c';
+});</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>用 onXXX 属性直接挂</h4>
+<pre><code>&lt;button id="a" onclick="alert('hi')"&gt;点我&lt;/button&gt;
+&lt;input id="b" onchange="toast(this.value)"&gt;</code></pre>
+    <div class="why">属性里写的是 JS 片段，能直接用 this。也可写页面名（onclick="第二页"）来跳页。</div>
+  </div>
+
+  <div class="card">
+    <h4>网页习惯写法也能用</h4>
+<pre><code>document.getElementById('btn').addEventListener('click', function () {
+  toast('hi');
+});</code></pre>
+  </div>
+
+  <h2 id="b2">十一、读写</h2>
+  <table>
+    <tr><th>想做什么</th><th>写法</th></tr>
+    <tr><td>写文字</td><td><code>setText('id','内容')</code></td></tr>
+    <tr><td>读文字</td><td><code>text('id')</code></td></tr>
+    <tr><td>写输入框</td><td><code>setValue('id','内容')</code></td></tr>
+    <tr><td>读输入框 / 开关</td><td><code>value('id')</code></td></tr>
+    <tr><td>读下拉下标</td><td><code>index('id')</code></td></tr>
+    <tr><td>改字色</td><td><code>setColor('id','#c00')</code></td></tr>
+    <tr><td>改字号</td><td><code>setSize('id',18)</code></td></tr>
+    <tr><td>改背景</td><td><code>setBg('id','#FFE')</code></td></tr>
+    <tr><td>显示 / 隐藏 / 切换</td><td><code>show('id')</code> <code>hide('id')</code> <code>toggle('id')</code></td></tr>
+    <tr><td>改样式属性</td><td><code>document.getElementById('id').style.color='#c00'</code></td></tr>
+    <tr><td>加 / 去类名</td><td><code>el.classList.add('on')</code> <code>remove</code> <code>toggle</code> <code>contains</code></td></tr>
+    <tr><td>存本地</td><td><code>store('金币', '120')</code></td></tr>
+    <tr><td>读本地</td><td><code>load('金币')</code></td></tr>
+    <tr><td>弹提示</td><td><code>toast('保存好了')</code></td></tr>
+  </table>
+
+  <div class="card">
+    <h4>改一整块内容（最灵活）</h4>
+<pre><code>document.getElementById('box').innerHTML =
+  '&lt;p&gt;新的一整段&lt;/p&gt;&lt;button id="b2"&gt;新按钮&lt;/button&gt;';</code></pre>
+    <div class="why">innerHTML 可写，写入会重建子视图；读回来是空的。写完后新元素能直接 onTap 绑。</div>
+  </div>
+
+  <div class="card">
+    <h4>定时器</h4>
+<pre><code>var t = setInterval(function () {
+  setText('clock', new Date().toLocaleTimeString());
+}, 1000);
+
+clearInterval(t);</code></pre>
+    <div class="why">切页时自动清掉，不用手动收尾。</div>
+  </div>
+
+  <h2 id="b3">十二、跳转与调用</h2>
+
+  <div class="card">
+    <h4>切页</h4>
+<pre><code>go('设置');
+go('java:doLogin');</code></pre>
+    <div class="why">go('页面名') 压栈，系统返回键出栈。go('java:方法名') 直接跑 Java 方法。</div>
+  </div>
+
+  <div class="card">
+    <h4>按钮直接跳</h4>
+<pre><code>&lt;button onclick="设置"&gt;去设置&lt;/button&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>网页里跳原生</h4>
+<pre><code>&lt;a href="duiyu://设置"&gt;去设置&lt;/a&gt;
+&lt;a href="duiyu://java:doLogin"&gt;登录&lt;/a&gt;</code></pre>
+  </div>
+
+  <h2 id="b4">十三、网络</h2>
+
+  <div class="card">
+    <h4>异步取数据 <span class="k ok">推荐</span></h4>
+<pre><code>httpAsync('https://api.example.com/list', function (res) {
+  setText('out', res);
+});</code></pre>
+    <div class="why">后台线程请求，回来后回调。不卡界面。</div>
+  </div>
+
+  <div class="card">
+    <h4>同步取（别在主线程）</h4>
+<pre><code>var s = http('https://api.example.com/ping');</code></pre>
+    <div class="why">在主线程调用会被拦下并记日志，返回空。</div>
+  </div>
+
+  <div class="card">
+    <h4>fetch 写法</h4>
+<pre><code>fetch('https://api.example.com/user').then(function (r) {
+  toast(r.text());
+});</code></pre>
+    <div class="why">then 是立即执行的，不是真异步；要真异步用 httpAsync。</div>
+  </div>
+
+  <div class="card">
+    <h4>网页段里随便用</h4>
+<pre><code>fetch('/api').then(r =&gt; r.json()).then(d =&gt; console.log(d));</code></pre>
+    <div class="why">[[web:]] 是真 Chromium，原生 fetch、XHR、localStorage 全都能用。</div>
+  </div>
+
+  <h2 id="b5">十四、服务器段</h2>
+  <p class="lead">拿一个 Wikidot 页面当键值存储，不用自己搭后端。</p>
+
+  <div class="card">
+    <h4>读一个键</h4>
+<pre><code>[[server page=公告 k=公告]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>写一个键（带按钮）</h4>
+<pre><code>&lt;input id="coin"&gt;
+[[server page=存档 k=金币 from=#coin text=保存]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>写死一个值</h4>
+<pre><code>[[server page=存档 k=版本 w=1.0.3]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>删一个键</h4>
+<pre><code>[[server page=存档 k=临时 del]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>页面不存在就建</h4>
+<pre><code>[[server page=排行榜 new=第一名= ]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>读回来塞进控件</h4>
+<pre><code>&lt;input id="coin"&gt;
+[[server page=存档 k=金币 into=#coin]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>每 5 分钟刷新 + 断网用缓存</h4>
+<pre><code>[[server page=公告 k=公告 every=5m cache]]</code></pre>
+    <div class="why">every 单位 s / m / h。所有请求走单线程队列，不会同时打站点。</div>
+  </div>
+
+  <div class="card">
+    <h4>换站点</h4>
+<pre><code>[[server site=my-wiki.wikidot.com page=数据 k=金币]]</code></pre>
+  </div>
+
+  <div class="note">写操作要登录态：先在 <code>[[web:]]</code> 里登录同一个站点，cookie 在产物内共享，<code>[[server]]</code> 才写得进去。失败会直接显示「保存被拒（HTTP 403，需要登录）」，不吞错误。</div>
+
+  <h2 id="b6">十五、Java 段</h2>
+
+  <div class="card">
+    <h4>一个方法</h4>
+<pre><code>[[java:hello]]
+toast("来自 Java");
+[[/java]]</code></pre>
+    <div class="why">方法体直接注入 Main，this 就是 Activity。有 return 就当返回值，没有就是 void。</div>
+  </div>
+
+  <div class="card">
+    <h4>带参数</h4>
+<pre><code>[[java:greet:name,age]]
+return "你好 " + name + "，" + age + " 岁";
+[[/java]]</code></pre>
+    <div class="why">生成 String greet(String name, String age)。</div>
+  </div>
+
+  <div class="card">
+    <h4>能用到的现成方法</h4>
+<pre><code>toast("…");
+runNative("js 代码");
+setRequestedOrientation(0);
+findViewById(1);
+runOnUiThread(new Runnable(){ public void run(){ … } });</code></pre>
+    <div class="why">横屏 0、竖屏 1。</div>
+  </div>
+
+  <div class="card">
+    <h4>一整个类</h4>
+<pre><code>[[file:Net:java]]
+public class Net {
+  public static String ping() { return "ok"; }
+}
+[[/java]]</code></pre>
+    <div class="why">自动补 package com.duiyu.app;。文件名和类名一致。</div>
+  </div>
+
+  <div class="card">
+    <h4>权限</h4>
+<pre><code>[[root]]
+android.permission.INTERNET
+android.permission.CAMERA
+android.permission.WRITE_EXTERNAL_STORAGE
+[[/root]]</code></pre>
+    <div class="why">每行一个权限，自动写进清单，不用写 uses-permission 标签。</div>
+  </div>
+
+  <div class="card">
+    <h4>在 root 里加全局字段</h4>
+<pre><code>[[root]]
+android.permission.INTERNET
+public static Main INS;
+[[/root]]</code></pre>
+    <div class="why">模板已经有 public static Main APP，别再声明 APP，会重复定义。</div>
+  </div>
+
+  <div class="card">
+    <h4>Service 与 Receiver</h4>
+<pre><code>[[service:MyService]]
+…
+[[/service]]
+
+[[receiver:Boot:android.intent.action.BOOT_COMPLETED]]
+…
+[[/receiver]]</code></pre>
+    <div class="why">类体和清单注册都自动生成。</div>
+  </div>
+
+  <h2 id="b7">十六、模板</h2>
+  <p class="lead">编译期展开，不进运行时。用来少写重复 HTML。</p>
+
+  <div class="card">
+    <h4>变量</h4>
+<pre><code>[[var:标题=我的应用]]
+&lt;h1&gt;{{标题}}&lt;/h1&gt;</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>条件</h4>
+<pre><code>[[if:android]]
+&lt;p&gt;安卓&lt;/p&gt;
+[[else]]
+&lt;p&gt;其他&lt;/p&gt;
+[[/if]]</code></pre>
+    <div class="why">条件可写 android（真）、ios / pc（假）、!条件、变量名、conf 键。可嵌套。</div>
+  </div>
+
+  <div class="card">
+    <h4>循环</h4>
+<pre><code>[[each:红,绿,蓝]]
+&lt;div&gt;{{index}} {{item}}&lt;/div&gt;
+[[/each]]</code></pre>
+    <div class="why">{{item}} 当前项，{{index}} 从 1，{{i}} 从 0。</div>
+  </div>
+
+  <div class="card">
+    <h4>片段复用</h4>
+<pre><code>[[def:按钮]]
+&lt;button class="m"&gt;{{item}}&lt;/button&gt;
+[[/def]]
+
+[[use:按钮]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>要输出字面 [[ </h4>
+<pre><code>\[\[不是段</code></pre>
+    <div class="why">反斜杠转义，编译后就是两个方括号。</div>
+  </div>
+
+  <h2 id="b8">十七、配置 duiyu.conf</h2>
+<pre><code>name=堆域浏览器
+pkg=browser
+ver=0.9.35
+code=69
+icon=icon.png
+orient=portrait
+sbar=隐藏标题
+api=duiyu-api.wikidot.com
+engine=com.your.engine.MainActivity
+keystore=my.jks
+alias=
+storepass=</code></pre>
+  <table>
+    <tr><th>键</th><th>说明</th></tr>
+    <tr><td><code>pkg</code></td><td>只写后缀 → com.duiyu.后缀；带点 → 按完整包名</td></tr>
+    <tr><td><code>orient</code></td><td>portrait / landscape</td></tr>
+    <tr><td><code>sbar</code></td><td>跟随 / 黑 / 白 / 隐藏 / 隐藏标题 / #RRGGBB</td></tr>
+    <tr><td><code>api</code></td><td>server 段的默认站点</td></tr>
+    <tr><td><code>engine</code></td><td>自定义引擎入口 Activity，写了就换启动页</td></tr>
+    <tr><td><code>keystore</code> <code>alias</code> <code>storepass</code></td><td>自己的签名，覆盖升级不冲突</td></tr>
+  </table>
+
+  <h2 id="c1">十八、这些别写</h2>
+  <table>
+    <tr><th>写法</th><th>结果</th><th>改用</th></tr>
+    <tr><td><code>display:grid</code></td><td>不生效</td><td>flex 或 table</td></tr>
+    <tr><td><code>flex-wrap:wrap</code></td><td>不换行，压缩</td><td>提前分好组，一组一个 div</td></tr>
+    <tr><td><code>overflow:hidden</code></td><td>不裁剪</td><td>控制尺寸，别让内容溢出</td></tr>
+    <tr><td><code>rowspan</code></td><td>不支持</td><td>拆成多个 table</td></tr>
+    <tr><td><code>height:50%</code></td><td>按数值处理</td><td>只认 100%</td></tr>
+    <tr><td><code>&lt;style scoped&gt;</code></td><td>仍全局生效</td><td>用类名区分</td></tr>
+    <tr><td><code>document.createElement</code></td><td>空实现</td><td>innerHTML 或 each 展开</td></tr>
+    <tr><td><code>appendChild</code></td><td>空实现</td><td>同上</td></tr>
+    <tr><td><code>z-index</code></td><td>不生效</td><td>靠书写顺序，后写的在上</td></tr>
+    <tr><td><code>getBoundingClientRect().top</code></td><td>可读，但布局后才有值</td><td>放 onReady 里</td></tr>
+    <tr><td><code>public static Main APP</code> 再声明一次</td><td>重复定义，编译失败</td><td>换个名字</td></tr>
+    <tr><td><code>&lt;script src="x.js"&gt;</code></td><td>不加载外部脚本</td><td>脚本写进 script 段，或用 asset 读出再 eval</td></tr>
+    <tr><td><code>@media</code></td><td>不解析</td><td>不做响应式，按一种屏幕写</td></tr>
+    <tr><td><code>:hover</code></td><td>手机没有悬停</td><td>用 :active</td></tr>
+    <tr><td><code>position:relative</code></td><td>不认</td><td>absolute / fixed</td></tr>
+  </table>
+
+  <h2 id="c2">十九、报错怎么读</h2>
+  <table>
+    <tr><th>报错</th><th>原因</th><th>改法</th></tr>
+    <tr><td>Duplicate method</td><td>两个文件里有同名 Java 方法</td><td>改名，或只留一处</td></tr>
+    <tr><td>同名文件只能出现一次</td><td>同一个类被定义两遍</td><td>删掉重复的 file:类名:java</td></tr>
+    <tr><td>cannot find symbol: APP</td><td>root 里自己声明了 APP，或写了 boot</td><td>用 APP 别声明它；构造参数别乱写</td></tr>
+    <tr><td>toast 未定义 / undefined</td><td>方法写在了类外，或语法写错段名</td><td>确认在 java: 或 script 段里</td></tr>
+    <tr><td>The constructor Xxx(boot) is undefined</td><td>类构造签名不匹配</td><td>改成无参构造，或按模板给的签名写</td></tr>
+    <tr><td>保存被拒（HTTP 403）</td><td>server 段没有登录态</td><td>先去 web 段登录同站点</td></tr>
+    <tr><td>engine/ 里有文件但没写 engine=</td><td>漏了入口</td><td>conf 里加 engine=全限定类名</td></tr>
+    <tr><td>这一版不再内置 2D/3D 引擎</td><td>源码里还有 gl / map 段</td><td>迁到 engine/ 导入</td></tr>
+  </table>
+
+  <div class="note">报错面板会给文件名、行号和原始信息。先看行号，再回到那一段；段外的内容不参与编译，报错一般都在段内。</div>
+
+  <h2>二十、抄了就能用的三块</h2>
+
+  <div class="card">
+    <h4>登录框</h4>
+<pre><code>[[file:登录]]
+&lt;div style="display:flex;flex-direction:column;gap:12px;padding:24px"&gt;
+  &lt;h1 style="font-size:22;margin:0"&gt;登录&lt;/h1&gt;
+  &lt;input id="u" placeholder="账号"&gt;
+  &lt;input id="p" type="password" placeholder="密码"&gt;
+  &lt;button id="ok" style="height:44px;background:#F9C700;border-radius:10px"&gt;进入&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+onTap('ok', function () {
+  if (value('u') === '') { toast('账号不能空'); return; }
+  store('user', value('u'));
+  go('首页');
+});
+&lt;/script&gt;
+[[/file]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>设置页</h4>
+<pre><code>[[file:设置]]
+&lt;div style="display:flex;flex-direction:column;gap:14px;padding:20px"&gt;
+  &lt;div style="display:flex;justify-content:space-between;align-items:center"&gt;
+    &lt;span&gt;深色模式&lt;/span&gt;
+    &lt;input id="dark" type="checkbox"&gt;
+  &lt;/div&gt;
+  &lt;div style="display:flex;justify-content:space-between;align-items:center"&gt;
+    &lt;span&gt;字号&lt;/span&gt;
+    &lt;input id="fs" type="range" min="12" max="22" value="16"&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+onLoad(function () {
+  if (load('dark') === 'true') { setValue('dark', 'true'); }
+});
+onChange('dark', function (v) {
+  store('dark', v === 'true' ? 'true' : 'false');
+  document.body.style.background = (v === 'true') ? '#111' : '#fff';
+});
+&lt;/script&gt;
+[[/file]]</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>云存档（读写服务器）</h4>
+<pre><code>&lt;div style="padding:20px;display:flex;flex-direction:column;gap:12px"&gt;
+  &lt;span&gt;金币&lt;/span&gt;
+  &lt;input id="coin" placeholder="0"&gt;
+  [[server page=存档 k=金币 from=#coin text=上传]]
+  [[server page=存档 k=金币 into=#coin]]
+&lt;/div&gt;</code></pre>
+    <div class="why">一个按钮读，一个按钮写，同一个键。写之前记得有登录态。</div>
+  </div>
+
+</main>
+
+<footer>
+  <p>FN 编译 · 语法速查 · 对应 0.9.35。<a href="./pro.html">完整介绍</a> · <a href="./">首页</a></p>
+</footer>
+
+<div class="toastbar" id="tb">已复制</div>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var tb = document.getElementById('tb');
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var secs = [].slice.call(document.querySelectorAll('main h2'));
+  var tables = [].slice.call(document.querySelectorAll('main table'));
+  var notes = [].slice.call(document.querySelectorAll('main .note'));
+  var leads = [].slice.call(document.querySelectorAll('main p.lead'));
+  var empty = document.createElement('div');
+  empty.className = 'empty';
+  empty.textContent = '没找到，换个词试试';
+  document.querySelector('main').appendChild(empty);
+
+  function filt() {
+    var k = q.value.trim().toLowerCase();
+    if (!k) {
+      cards.forEach(function (c) { c.classList.remove('hide'); });
+      tables.forEach(function (t) { t.classList.remove('hide'); });
+      notes.forEach(function (n) { n.classList.remove('hide'); });
+      leads.forEach(function (l) { l.classList.remove('hide'); });
+      secs.forEach(function (s) { s.classList.remove('hide'); });
+      empty.style.display = 'none';
+      return;
+    }
+    var hit = 0;
+    cards.forEach(function (c) {
+      var on = c.textContent.toLowerCase().indexOf(k) > -1;
+      c.classList.toggle('hide', !on);
+      if (on) hit++;
+    });
+    tables.forEach(function (t) {
+      var on = t.textContent.toLowerCase().indexOf(k) > -1;
+      t.classList.toggle('hide', !on);
+      if (on) hit++;
+    });
+    notes.forEach(function (n) {
+      n.classList.toggle('hide', n.textContent.toLowerCase().indexOf(k) === -1);
+    });
+    leads.forEach(function (l) { l.classList.add('hide'); });
+    secs.forEach(function (s) { s.classList.remove('hide'); });
+    empty.style.display = hit ? 'none' : 'block';
+  }
+  q.addEventListener('input', filt);
+
+  var timer = null;
+  document.addEventListener('click', function (e) {
+    var pre = e.target.closest ? e.target.closest('pre') : null;
+    if (!pre) return;
+    var s = pre.innerText;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = s;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    tb.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { tb.classList.remove('on'); }, 1200);
+  });
+})();
+</script>
+</body>
+</html>
