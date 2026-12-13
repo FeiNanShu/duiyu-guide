@@ -78,16 +78,20 @@ footer a{color:var(--accent)}
     <h3>二、页面段 <code>[[file:名]]</code></h3>
     <p>原生渲染，不走 WebView。里面三块：HTML、<code>&lt;style&gt;</code>、<code>&lt;script&gt;</code>，顺序不限。</p>
     <h4>能用的标签</h4>
-<pre><code>body div h1 h2 h3 h4 h5 h6 p ul li blockquote
-table tr td code span strong em a br hr input button row</code></pre>
+<pre><code>a b blockquote body br button code codeblock em
+h1 h2 h3 h4 h5 h6 hr i img input li p pre progress
+root row server slider spinner stream strong switch table td th tr video</code></pre>
     <p>没有 <code>section</code>、<code>header</code>、<code>nav</code> 这类结构标签，也没有 flex。两栏用 <code>table</code> 一行两格，每格自动等宽；横排用 <code>row</code>。</p>
     <h4>能用的 CSS 属性</h4>
-<pre><code>color   background   background-color
-font-size   font-weight   font-style   font-family
-border   border-radius   border-left
-padding   margin   margin-top   margin-bottom
-line-height   text-align</code></pre>
-    <p>没有 <code>width</code>、<code>height</code>、<code>flex</code>、<code>display</code>、<code>position</code>。宽度由父容器决定，table 的格子除外。</p>
+<pre><code>color  background  background-color  opacity
+font-size  font-weight  font-style  font-family  text-decoration
+border  border-radius  border-left
+padding  margin  margin-top  margin-bottom
+width  height  weight  gap  flex  flex-grow
+line-height  text-align
+animation  animation-name  transition
+rotate  scale  translate-x  translate-y  x  y</code></pre>
+    <p>没有 <code>display</code>、<code>position</code>、<code>grid</code>。宽度高度直接写，横排用 <code>flex</code> 或 <code>row</code>，两栏也可以用 <code>table</code> 一行两格。</p>
     <h4>脚本 API</h4>
     <table>
       <tr><th>函数</th><th>作用</th></tr>
@@ -209,19 +213,24 @@ icon=icon.png</code></pre>
   </section>
 
   <section>
-    <h3>十三、两版的差别</h3>
-    <p>普通版是同一套编译内核，能做本地小工具：段、HTML/CSS/JS、Java、多文件，都在。</p>
-    <p>专业版在这之上开了这些：</p>
-    <ul>
-      <li><code>[[server]]</code> 服务器语法，读 / 写 / 建 / 删，普通版没有这套</li>
-      <li>页名映射表，中文名换算英文短链</li>
-      <li>网络控制台，改一页对所有人生效</li>
-      <li>包内自带量化模型，断网可用</li>
-      <li>keystore 签名生效，产物带专业版标记</li>
-      <li>云端后端生效，可以走远程出包</li>
-      <li>页面动画时长可调，普通版固定</li>
-      <li>进入要 Wikidot 账号，FN 成员或堆域成员</li>
-    </ul>
+    <h3>十三、普通版差在哪</h3>
+    <p>两个安装包的引擎都拆出来逐行比过，数字是这样：</p>
+    <table>
+      <tr><th></th><th>普通版</th><th>专业版</th></tr>
+      <tr><td>能识别的段</td><td>2 种：<code>[[file:]]</code>、<code>[[web:]]</code></td><td>6 种：另加 <code>[[java:]]</code>、<code>[[asset:]]</code>、<code>[[service:]]</code>、<code>[[receiver:]]</code></td></tr>
+      <tr><td>HTML 标签</td><td>28 个</td><td>36 个</td></tr>
+      <tr><td>CSS 属性</td><td>17 项</td><td>33 项</td></tr>
+      <tr><td>插图 <code>img</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>放视频 <code>video</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>开关、滑块、进度、加载、流 <code>switch slider progress spinner stream</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>宽高 <code>width height</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>横向布局 <code>flex gap flex-grow</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>动画、变换 <code>animation transition rotate scale translate</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>服务器 <code>[[server]]</code></td><td>没有</td><td>有</td></tr>
+      <tr><td>页名映射、网络控制台</td><td>没有</td><td>有</td></tr>
+    </table>
+    <p>说白一点：普通版连一张图都插不进去，视频更没有，页面的宽高和横排也调不了，更不能写 Java 段。它就是拿来看语法、试单页纯文本界面的。</p>
+    <p>要插图、放视频、做横向布局、加动画、接服务器，只有专业版能做。</p>
     <div class="note">专业版不收费。身份门槛只是把编译器留在自己人手里。</div>
   </section>
 
