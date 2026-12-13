@@ -7,40 +7,40 @@
 <style>
 :root{
   --txt:#1A1606; --dim:#54460A; --line:#F6DE84; --bg:#FFFFFF; --panel:#FFF9E3;
-  --accent:#E0AC00; --accent-hi:#F9C700; --on:#1A1606;
+  --accent:#E0AC00; --accent-hi:#F9C700;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--txt);background:var(--bg);line-height:1.75}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--txt);background:var(--bg);line-height:1.78}
 header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;background:linear-gradient(to bottom,#FFD82E,#F9C700);border-bottom:1px solid var(--accent)}
 header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.4px}
 header .sub{font-size:12px;color:#5A4A00}
 header .sp{flex:1}
-header a.dl{font-size:13px;color:var(--on);text-decoration:none;background:#fff;border:1px solid var(--accent);padding:7px 13px;border-radius:9px;white-space:nowrap;font-weight:700}
-main{max-width:900px;margin:0 auto;padding:28px 20px 72px}
-.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin-bottom:34px}
-.hero h2{margin:0 0 8px;font-size:26px}
+header a.dl{font-size:13px;color:#1A1606;text-decoration:none;background:#fff;border:1px solid var(--accent);padding:7px 13px;border-radius:9px;white-space:nowrap;font-weight:700}
+main{max-width:920px;margin:0 auto;padding:28px 20px 72px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin-bottom:32px}
+.hero h2{margin:0 0 8px;font-size:25px}
 .hero p{margin:6px 0;color:var(--dim)}
-.hero .tag{display:inline-block;font-size:12px;color:#5A4A00;background:#FFEFB0;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-right:6px}
-section{margin-bottom:40px}
+.hero .tag{display:inline-block;font-size:12px;color:#5A4A00;background:#FFEFB0;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:6px 6px 0 0}
+section{margin-bottom:38px}
 h3{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 h4{font-size:15px;margin:20px 0 8px}
 p{margin:9px 0}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:#FFF6C7;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 pre{margin:12px 0;padding:13px 15px;overflow:auto;background:#FFFDF5;border:1px solid var(--line);border-radius:10px}
-pre code{background:none;border:0;padding:0;font-size:13px;line-height:1.65}
-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
-th,td{text-align:left;padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.7}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{text-align:left;padding:8px 11px;border:1px solid var(--line);vertical-align:top}
 th{background:var(--panel);font-weight:700}
-.note{padding:11px 14px;margin:14px 0;font-size:14px;background:#FFF9E3;border-left:3px solid var(--accent-hi);border-radius:0 8px 8px 0;color:var(--dim)}
+.note{padding:11px 14px;margin:14px 0;font-size:13.5px;background:#FFF9E3;border-left:3px solid var(--accent-hi);border-radius:0 8px 8px 0;color:var(--dim)}
 ul{margin:10px 0;padding-left:20px}
 li{margin:5px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
-.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
-.box b{display:block;font-size:15px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.box{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:#fff}
+.box b{display:block;font-size:14.5px;margin-bottom:4px}
 .box span{font-size:13px;color:var(--dim)}
-footer{max-width:900px;margin:0 auto;padding:0 20px 50px;font-size:13px;color:var(--dim)}
+footer{max-width:920px;margin:0 auto;padding:0 20px 50px;font-size:13px;color:var(--dim)}
 footer a{color:var(--accent)}
-@media(max-width:600px){main{padding:20px 16px 56px}.hero h2{font-size:22px}}
+@media(max-width:600px){main{padding:20px 16px 56px}.hero h2{font-size:21px}}
 </style>
 </head>
 <body>
@@ -48,68 +48,140 @@ footer a{color:var(--accent)}
   <h1>FN 编译 · 专业版</h1>
   <span class="sub">Profession</span>
   <span class="sp"></span>
-  <a class="dl" href="https://ghproxy.net/https://github.com/FeiNanShu/duiyu-guide/releases/latest">下载</a>
+  <a class="dl" href="https://github.com/FeiNanShu/duiyu-guide/releases/latest">下载</a>
 </header>
 
 <main>
   <div class="hero">
-    <h2>在手机上，把文本编成应用</h2>
-    <p>专业版是在普通版同一套语法上继续往下做的完整形态：编辑器里能写任意 Java，产物里能带本地模型，应用能直接读写 Wikidot 页面当自己的服务器。</p>
-    <p><span class="tag">FN 成员 / 堆域成员</span><span class="tag">Wikidot 账号登录</span><span class="tag">全程离线编译</span></p>
+    <h2>写在手机上，编在手机上</h2>
+    <p>把 <code>.duiyu</code> 文本编成可安装的 APK。整条工具链在设备内运行，不连电脑、不连服务器，产物是原生 View，不是网页壳。</p>
+    <p><span class="tag">JS / HTML / CSS</span><span class="tag">原生 View</span><span class="tag">少量 Java</span><span class="tag">多页面</span><span class="tag">内置模型</span><span class="tag">服务器语法</span></p>
   </div>
 
   <section>
-    <h3>和普通版的差别</h3>
-    <table>
-      <tr><th>能力</th><th>普通版</th><th>专业版</th></tr>
-      <tr><td>页面段写 HTML / CSS / JavaScript</td><td>有</td><td>有</td></tr>
-      <tr><td>挂任意 Java、自定义 Activity</td><td>只给模板</td><td>可以自由写</td></tr>
-      <tr><td>内置模型（离线 AI）</td><td>无</td><td>随包内置</td></tr>
-      <tr><td><code>[[server]]</code> 读写服务器页</td><td>无</td><td>有</td></tr>
-      <tr><td>网络控制台</td><td>无</td><td>有</td></tr>
-      <tr><td>签名与云端后端</td><td>不生效</td><td>生效</td></tr>
-      <tr><td>转场动画时长</td><td>固定</td><td>可调</td></tr>
-    </table>
-    <div class="note">两个版本编出来的东西是同一种产物：原生 View，不是 WebView 壳，一个项目几百 KB。</div>
-  </section>
-
-  <section>
-    <h3>编辑器</h3>
-    <p>手机上直接写，不用连电脑。</p>
-    <div class="grid">
-      <div class="box"><b>分段编辑</b><span>左边文件树，一个 .duiyu 里的段自动列出来，点哪段跳哪段</span></div>
-      <div class="box"><b>语法高亮</b><span>识别段标记、HTML、CSS、JS、Java 四种语境</span></div>
-      <div class="box"><b>AI 浮窗</b><span>选中一段直接问，结果可回填，不用来回复制</span></div>
-      <div class="box"><b>两种配色</b><span>FN 黄白和默认深蓝白，设置里随时换</span></div>
-      <div class="box"><b>错误定位</b><span>编译失败给到文件名 + 行号，直接跳到出错那行</span></div>
-      <div class="box"><b>吸附底栏</b><span>保存、运行、返回固定在底部，单手够得到</span></div>
-    </div>
-  </section>
-
-  <section>
-    <h3>语言：一个文件就是整个应用</h3>
-    <p>文件里只认段，段外的东西会被丢掉。一个段就是一页，或者一段 Java。</p>
+    <h3>一、文件是什么</h3>
+    <p>一个 <code>.duiyu</code> 文件由若干段组成，段外的东西编译时会被丢弃，不报错也不进包。一个段就是一页，或者一段 Java。</p>
+    <p>页面有栈：启动显示第一个段，<code>go('名字')</code> 压栈切换，系统返回键出栈。</p>
     <table>
       <tr><th>写法</th><th>里面放什么</th><th>编成什么</th></tr>
       <tr><td><code>[[file:名]]</code></td><td>HTML 子集 + <code>&lt;style&gt;</code> + <code>&lt;script&gt;</code></td><td>原生 View，脚本走 Rhino</td></tr>
       <tr><td><code>[[web:名]]</code></td><td>完整 HTML</td><td>WebView，真浏览器环境</td></tr>
       <tr><td><code>[[java:名]]</code></td><td>一个方法体</td><td>Main 里的方法</td></tr>
-      <tr><td><code>[[file:类名:java]]</code></td><td>一整个 Java 类</td><td><code>com.duiyu.app</code> 下的类</td></tr>
+      <tr><td><code>[[file:类名:java]]</code></td><td>一整个 Java 类</td><td><code>com.duiyu.app</code> 包下的类</td></tr>
       <tr><td><code>[[root]]</code></td><td>权限行 + 全局 Java</td><td>权限进清单，代码进 Main 类体</td></tr>
       <tr><td><code>[[include:文件]]</code></td><td>同目录文件</td><td>合并进来</td></tr>
       <tr><td><code>[[import:文件]]</code></td><td><code>_global/</code> 下的文件</td><td>合并进来</td></tr>
     </table>
-    <p>页面之间有栈：启动显示第一个段，<code>go('名字')</code> 压栈，系统返回键出栈。项目是一个文件夹，可以放很多 <code>.duiyu</code>，编译时全部合并。</p>
   </section>
 
   <section>
-    <h3>内置模型</h3>
-    <p>包里带一份量化模型，装完就能断网用。问语法、让它补页面、把需求翻成 <code>.duiyu</code>，都不用连外面的接口，也不用填 key。</p>
+    <h3>二、页面段 <code>[[file:名]]</code></h3>
+    <p>原生渲染，不走 WebView。里面三块：HTML、<code>&lt;style&gt;</code>、<code>&lt;script&gt;</code>，顺序不限。</p>
+    <h4>能用的标签</h4>
+<pre><code>body div h1 h2 h3 h4 h5 h6 p ul li blockquote
+table tr td code span strong em a br hr input button row</code></pre>
+    <p>没有 <code>section</code>、<code>header</code>、<code>nav</code> 这类结构标签，也没有 flex。两栏用 <code>table</code> 一行两格，每格自动等宽；横排用 <code>row</code>。</p>
+    <h4>能用的 CSS 属性</h4>
+<pre><code>color   background   background-color
+font-size   font-weight   font-style   font-family
+border   border-radius   border-left
+padding   margin   margin-top   margin-bottom
+line-height   text-align</code></pre>
+    <p>没有 <code>width</code>、<code>height</code>、<code>flex</code>、<code>display</code>、<code>position</code>。宽度由父容器决定，table 的格子除外。</p>
+    <h4>脚本 API</h4>
+    <table>
+      <tr><th>函数</th><th>作用</th></tr>
+      <tr><td><code>onLoad(fn)</code></td><td>页面渲染完执行</td></tr>
+      <tr><td><code>onTap(id, fn)</code></td><td>点击带 id 的元素</td></tr>
+      <tr><td><code>onChange(id, fn)</code></td><td>输入框内容变化</td></tr>
+      <tr><td><code>setText(id, s)</code> / <code>text(id)</code></td><td>写 / 读文本</td></tr>
+      <tr><td><code>setValue(id, s)</code> / <code>value(id)</code></td><td>写 / 读输入框</td></tr>
+      <tr><td><code>setColor(id, c)</code> / <code>setSize(id, n)</code> / <code>setBg(id, c)</code></td><td>改颜色、字号、背景</td></tr>
+      <tr><td><code>show(id)</code> / <code>hide(id)</code> / <code>toggle(id)</code></td><td>显隐</td></tr>
+      <tr><td><code>go(名字)</code></td><td>切页；<code>go('java:方法名')</code> 直接调 Java</td></tr>
+      <tr><td><code>toast(s)</code></td><td>弹提示</td></tr>
+      <tr><td><code>store(k, v)</code> / <code>load(k)</code></td><td>本地存取值</td></tr>
+    </table>
+    <div class="note">脚本是 Rhino，ES6 语法。没有 DOM API，页面靠上面这些函数改。</div>
   </section>
 
   <section>
-    <h3>应用自带服务器</h3>
-    <p>不用自己搭后端。任意一个 Wikidot 站点的一页，就是你的数据库：一行一个 <code>键=值</code>，客户端直接读、直接写、没有就建。</p>
+    <h3>三、Web 段 <code>[[web:名]]</code></h3>
+    <p>整段是完整 HTML，塞进 WebView，真 Chromium。console、fetch、localStorage、CSS Grid 都能用。</p>
+    <p>页面里可以用 <code>native.方法名()</code> 调回 Java，参数和返回值都是字符串：任何 <code>[[java:名]]</code> 都会自动变成 <code>native</code> 对象上的同名方法。</p>
+<pre><code>&lt;script&gt;
+native.toast('来自页面');
+&lt;/script&gt;</code></pre>
+    <p><code>duiyu://页面名</code> 这种地址会被拦下来切页，<code>duiyu://java:方法名</code> 直接执行 Java 方法。</p>
+  </section>
+
+  <section>
+    <h3>四、Java 段</h3>
+    <table>
+      <tr><th>写法</th><th>用途</th></tr>
+      <tr><td><code>[[java:名]] … [[/java]]</code></td><td>写一个方法体，自动包进类里，方法名就是段名</td></tr>
+      <tr><td><code>[[file:类名:java]] … [[/file]]</code></td><td>写一整个类，放在 <code>com.duiyu.app</code> 包下</td></tr>
+      <tr><td><code>[[root]] … [[/root]]</code></td><td>第一行写权限（每行一个），后面写全局 Java，进 Main 类体</td></tr>
+    </table>
+    <p>能写 Activity、Service、Receiver，注册写在 root 里，清单由编译器生成。</p>
+  </section>
+
+  <section>
+    <h3>五、多文件与配置</h3>
+    <p>项目是一个文件夹，可以放多个 <code>.duiyu</code>。同目录互相引用用 <code>[[include:工具]]</code>，公共库放项目根的 <code>_global/</code> 下用 <code>[[import:工具]]</code>，后缀可省。</p>
+    <p>编译时文件夹里所有 <code>.duiyu</code> 都会合并，两个文件里有同名 Java 方法就会报 Duplicate method。</p>
+    <p>项目根放 <code>duiyu.conf</code>，五行：</p>
+<pre><code>name=桌面显示的名字
+pkg=包名后缀
+ver=1.0
+code=1
+icon=icon.png</code></pre>
+    <p>包名是 <code>com.duiyu.&lt;pkg&gt;</code>。图标只认 PNG，放项目根；<code>icon=</code> 留空用默认图标。</p>
+  </section>
+
+  <section>
+    <h3>六、编辑</h3>
+    <div class="grid">
+      <div class="box"><b>分段编辑</b><span>文件树按段展开，点哪段跳哪段</span></div>
+      <div class="box"><b>语法高亮</b><span>段标记、HTML、CSS、JS、Java 分语境着色</span></div>
+      <div class="box"><b>AI 浮窗</b><span>选中一段直接问，结果可回填</span></div>
+      <div class="box"><b>两种配色</b><span>FN 黄白、默认深蓝白，设置里换</span></div>
+      <div class="box"><b>错误定位</b><span>编译失败给文件名和行号，直接跳过去</span></div>
+      <div class="box"><b>吸附底栏</b><span>保存、编译、返回固定底部</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>七、编译</h3>
+    <p>一条流水线全在设备内：aapt2 打资源 → javac + ecj 编 Java → d8 转 dex → 打包 → 对齐 → 签名。产物落在项目 <code>build/</code> 下，点一下就能装。</p>
+    <ul>
+      <li>空应用几百 KB，编译几秒</li>
+      <li>不联网，不上传源码</li>
+      <li>编出来的 APK 可以自己装，也可以发给别人</li>
+      <li>图片放 <code>assets/img</code>、媒体放 <code>assets/media</code>，代码里直接读</li>
+      <li>页面转场、透明度、缩放动画，时长可调</li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>八、签名与后端</h3>
+    <p>签名用自己的 keystore，设置里选一次，之后每个包都用它签，升级安装不会冲突。</p>
+    <p>云端后端填了地址就走那边出包，没填就本地编。</p>
+  </section>
+
+  <section>
+    <h3>九、内置模型与 AI</h3>
+    <ul>
+      <li><b>本地模型</b>：包里自带量化模型，断网可用，不花钱，不填 key</li>
+      <li><b>接口</b>：填自己的地址、key、模型名，OpenAI 兼容格式</li>
+      <li><b>网页版</b>：内置浏览器打开，登录态跟着走</li>
+    </ul>
+    <p>三种在设置里切，不影响已经编好的应用。</p>
+  </section>
+
+  <section>
+    <h3>十、服务器语法 <code>[[server]]</code></h3>
+    <p>用任意 Wikidot 页面当存储，一行一个 <code>键=值</code>，客户端直接读、写、建、删。</p>
     <h4>读</h4>
 <pre><code>[[server page=公告 k=公告 every=5m cache]]</code></pre>
     <h4>写</h4>
@@ -118,75 +190,47 @@ footer a{color:var(--accent)}
 <pre><code>[[server page=商城 new=第一行]]</code></pre>
     <h4>删</h4>
 <pre><code>[[server page=存档 k=金币 del]]</code></pre>
-    <p>页面不存在就自动建，分类不存在也能建。内容直接内嵌，不生成卡片、不套样式，样式由你自己在页面里写。</p>
+    <p>页面不存在就自动建，分类不存在也能建。内容直接内嵌，不生成卡片、不套样式，样式由页面自己写。</p>
+    <p><code>every=</code> 定时刷新，<code>cache</code> 断网用上次缓存，<code>into=#id</code> 把值塞进指定控件，<code>from=#id</code> 把输入框内容写回去。</p>
   </section>
 
   <section>
-    <h3>中文名，英文短链</h3>
-    <p>Wikidot 的页面名不能是中文，写了会跳回主页。所以专业版带一张映射表：左边随便写中文，右边是真正的英文页名，打包时一起写进应用。</p>
+    <h3>十一、页名映射</h3>
+    <p>Wikidot 的页面名不能是中文，写了会跳回主页。映射表中文在左、英文页名在右，打包时写进应用：</p>
 <pre><code>存档=api:save1
 公告=api:notice
 商城=api:shop</code></pre>
-    <p>之后你在源码里一直写 <code>page=存档</code> 就行，应用自己换算。</p>
+    <p>之后源码里一直写 <code>page=存档</code>，应用自己换算。</p>
   </section>
 
   <section>
-    <h3>网络控制台</h3>
-    <p>每个项目有一页控制台，<code>fn-项目名</code>。在里面改正文、发临时公告，所有装了这版应用的人下次刷新就会看到，不用重新发版。</p>
-    <div class="grid">
-      <div class="box"><b>改正文</b><span>直接编辑服务器页内容，发布即生效</span></div>
-      <div class="box"><b>临时公告</b><span>写进公告键，客户端轮询就能弹出</span></div>
-      <div class="box"><b>不用账号</b><span>读的人不需要注册任何东西</span></div>
-    </div>
+    <h3>十二、网络控制台</h3>
+    <p>每个项目一页控制台，名字是 <code>fn-项目名</code>。在里面改正文、发临时公告，所有装了这版应用的人下次刷新就能看到，不用重新发版。</p>
   </section>
 
   <section>
-    <h3>产物</h3>
-    <p>编出来的是一个正常 APK，装上就是独立应用，不依赖编译器。</p>
+    <h3>十三、两版的差别</h3>
+    <p>普通版是同一套编译内核，能做本地小工具：段、HTML/CSS/JS、Java、多文件，都在。</p>
+    <p>专业版在这之上开了这些：</p>
     <ul>
-      <li>原生 View 为主，需要的页面单独用 WebView，两种可以混在一个应用里</li>
-      <li>可以声明权限、注册 Service 和 Receiver、写自己的 Activity</li>
-      <li>图片和媒体打进 <code>assets/img</code>、<code>assets/media</code>，代码里直接读</li>
-      <li>转场、透明度、缩放动画，时长可调</li>
-      <li>一个空应用几百 KB，编一次几秒</li>
+      <li><code>[[server]]</code> 服务器语法，读 / 写 / 建 / 删，普通版没有这套</li>
+      <li>页名映射表，中文名换算英文短链</li>
+      <li>网络控制台，改一页对所有人生效</li>
+      <li>包内自带量化模型，断网可用</li>
+      <li>keystore 签名生效，产物带专业版标记</li>
+      <li>云端后端生效，可以走远程出包</li>
+      <li>页面动画时长可调，普通版固定</li>
+      <li>进入要 Wikidot 账号，FN 成员或堆域成员</li>
     </ul>
+    <div class="note">专业版不收费。身份门槛只是把编译器留在自己人手里。</div>
   </section>
 
   <section>
-    <h3>编译与签名</h3>
-    <p>整个工具链在设备里跑：aapt2 打资源、d8 转 dex、apksigner 签名，一条流水线走完，产物直接落到项目的 <code>build/</code> 下，点一下就能装。</p>
-    <p>签名用自己的 keystore，设置里选一次，之后每个包都用它签，升级安装不会冲突。云端后端也是这一层的事，填了地址就走那边出包。</p>
-  </section>
-
-  <section>
-    <h3>AI 的三种接法</h3>
-    <ul>
-      <li><b>本地模型</b>：包内自带的量化模型，断网可用，不花钱</li>
-      <li><b>接口</b>：填自己的地址、key、模型名，走 OpenAI 兼容格式</li>
-      <li><b>网页版</b>：用内置浏览器打开，登录态跟着走</li>
-    </ul>
-    <div class="note">三种在设置里切，随时换，不影响已经编好的应用。</div>
-  </section>
-
-  <section>
-    <h3>怎么进</h3>
-    <ul>
-      <li>用 Wikidot 账号登录，需要是 FN 成员或堆域成员</li>
-      <li>验证通过后本机记住，之后直接进</li>
-      <li>没有成员身份，就用普通版</li>
-    </ul>
-    <div class="note">专业版不收费。身份门槛只为了把编译器留在自己人手里。</div>
-  </section>
-
-  <section>
-    <h3>下载</h3>
-    <p>最新安装包在 Releases：<a href="https://github.com/FeiNanShu/duiyu-guide/releases/latest">duiyu-guide / releases</a>。当前版本 0.9.17。</p>
-    <p>语法与使用说明：<a href="./index.html">语法指南</a>。</p>
+    <h3>十四、下载</h3>
+    <p>安装包：<a href="https://github.com/FeiNanShu/duiyu-guide/releases/latest">duiyu-guide / releases</a>。语法总表：<a href="./index.html">语法指南</a>。</p>
   </section>
 </main>
 
-<footer>
-  FN 编译 · 堆域 / FN 站自研编译器
-</footer>
+<footer>FN 编译 · 堆域 / FN 站自研编译器</footer>
 </body>
 </html>
