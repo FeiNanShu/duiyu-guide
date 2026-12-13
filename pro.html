@@ -81,7 +81,8 @@ footer a{color:var(--accent)}
 <pre><code>a b blockquote body br button code codeblock em
 h1 h2 h3 h4 h5 h6 hr i img input li p pre progress
 root row server slider spinner stream strong switch table td th tr video</code></pre>
-    <p>没有 <code>section</code>、<code>header</code>、<code>nav</code> 这类结构标签，也没有 flex。两栏用 <code>table</code> 一行两格，每格自动等宽；横排用 <code>row</code>。</p>
+    <p>标准写法直接可用：<code>&lt;div&gt;</code> 就是块容器，横排写 <code>&lt;div style="flex-direction:row;gap:8px"&gt;</code>，开关写 <code>&lt;input type="checkbox"&gt;</code>，滑块写 <code>&lt;input type="range" min="0" max="100"&gt;</code>，代码块写 <code>&lt;pre&gt;&lt;code&gt;</code>，视频写 <code>&lt;video&gt;</code>。</p>
+    <p>简写也保留：<code>row</code>、<code>switch</code>、<code>slider</code>、<code>codeblock</code>，旧项目不用改。</p>
     <h4>能用的 CSS 属性</h4>
 <pre><code>color  background  background-color  opacity
 font-size  font-weight  font-style  font-family  text-decoration
