@@ -74,6 +74,35 @@ footer a{color:var(--accent)}
   </section>
 
   <section>
+    <h3>编辑器</h3>
+    <p>手机上直接写，不用连电脑。</p>
+    <div class="grid">
+      <div class="box"><b>分段编辑</b><span>左边文件树，一个 .duiyu 里的段自动列出来，点哪段跳哪段</span></div>
+      <div class="box"><b>语法高亮</b><span>识别段标记、HTML、CSS、JS、Java 四种语境</span></div>
+      <div class="box"><b>AI 浮窗</b><span>选中一段直接问，结果可回填，不用来回复制</span></div>
+      <div class="box"><b>两种配色</b><span>FN 黄白和默认深蓝白，设置里随时换</span></div>
+      <div class="box"><b>错误定位</b><span>编译失败给到文件名 + 行号，直接跳到出错那行</span></div>
+      <div class="box"><b>吸附底栏</b><span>保存、运行、返回固定在底部，单手够得到</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>语言：一个文件就是整个应用</h3>
+    <p>文件里只认段，段外的东西会被丢掉。一个段就是一页，或者一段 Java。</p>
+    <table>
+      <tr><th>写法</th><th>里面放什么</th><th>编成什么</th></tr>
+      <tr><td><code>[[file:名]]</code></td><td>HTML 子集 + <code>&lt;style&gt;</code> + <code>&lt;script&gt;</code></td><td>原生 View，脚本走 Rhino</td></tr>
+      <tr><td><code>[[web:名]]</code></td><td>完整 HTML</td><td>WebView，真浏览器环境</td></tr>
+      <tr><td><code>[[java:名]]</code></td><td>一个方法体</td><td>Main 里的方法</td></tr>
+      <tr><td><code>[[file:类名:java]]</code></td><td>一整个 Java 类</td><td><code>com.duiyu.app</code> 下的类</td></tr>
+      <tr><td><code>[[root]]</code></td><td>权限行 + 全局 Java</td><td>权限进清单，代码进 Main 类体</td></tr>
+      <tr><td><code>[[include:文件]]</code></td><td>同目录文件</td><td>合并进来</td></tr>
+      <tr><td><code>[[import:文件]]</code></td><td><code>_global/</code> 下的文件</td><td>合并进来</td></tr>
+    </table>
+    <p>页面之间有栈：启动显示第一个段，<code>go('名字')</code> 压栈，系统返回键出栈。项目是一个文件夹，可以放很多 <code>.duiyu</code>，编译时全部合并。</p>
+  </section>
+
+  <section>
     <h3>内置模型</h3>
     <p>包里带一份量化模型，装完就能断网用。问语法、让它补页面、把需求翻成 <code>.duiyu</code>，都不用连外面的接口，也不用填 key。</p>
   </section>
@@ -109,6 +138,34 @@ footer a{color:var(--accent)}
       <div class="box"><b>临时公告</b><span>写进公告键，客户端轮询就能弹出</span></div>
       <div class="box"><b>不用账号</b><span>读的人不需要注册任何东西</span></div>
     </div>
+  </section>
+
+  <section>
+    <h3>产物</h3>
+    <p>编出来的是一个正常 APK，装上就是独立应用，不依赖编译器。</p>
+    <ul>
+      <li>原生 View 为主，需要的页面单独用 WebView，两种可以混在一个应用里</li>
+      <li>可以声明权限、注册 Service 和 Receiver、写自己的 Activity</li>
+      <li>图片和媒体打进 <code>assets/img</code>、<code>assets/media</code>，代码里直接读</li>
+      <li>转场、透明度、缩放动画，时长可调</li>
+      <li>一个空应用几百 KB，编一次几秒</li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>编译与签名</h3>
+    <p>整个工具链在设备里跑：aapt2 打资源、d8 转 dex、apksigner 签名，一条流水线走完，产物直接落到项目的 <code>build/</code> 下，点一下就能装。</p>
+    <p>签名用自己的 keystore，设置里选一次，之后每个包都用它签，升级安装不会冲突。云端后端也是这一层的事，填了地址就走那边出包。</p>
+  </section>
+
+  <section>
+    <h3>AI 的三种接法</h3>
+    <ul>
+      <li><b>本地模型</b>：包内自带的量化模型，断网可用，不花钱</li>
+      <li><b>接口</b>：填自己的地址、key、模型名，走 OpenAI 兼容格式</li>
+      <li><b>网页版</b>：用内置浏览器打开，登录态跟着走</li>
+    </ul>
+    <div class="note">三种在设置里切，随时换，不影响已经编好的应用。</div>
   </section>
 
   <section>
