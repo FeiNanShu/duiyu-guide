@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FN 编译 · 专业版</title>
+<style>
+:root{
+  --txt:#1A1606; --dim:#54460A; --line:#F6DE84; --bg:#FFFFFF; --panel:#FFF9E3;
+  --accent:#E0AC00; --accent-hi:#F9C700; --on:#1A1606;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--txt);background:var(--bg);line-height:1.75}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;background:linear-gradient(to bottom,#FFD82E,#F9C700);border-bottom:1px solid var(--accent)}
+header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.4px}
+header .sub{font-size:12px;color:#5A4A00}
+header .sp{flex:1}
+header a.dl{font-size:13px;color:var(--on);text-decoration:none;background:#fff;border:1px solid var(--accent);padding:7px 13px;border-radius:9px;white-space:nowrap;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:28px 20px 72px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin-bottom:34px}
+.hero h2{margin:0 0 8px;font-size:26px}
+.hero p{margin:6px 0;color:var(--dim)}
+.hero .tag{display:inline-block;font-size:12px;color:#5A4A00;background:#FFEFB0;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-right:6px}
+section{margin-bottom:40px}
+h3{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h4{font-size:15px;margin:20px 0 8px}
+p{margin:9px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:#FFF6C7;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+pre{margin:12px 0;padding:13px 15px;overflow:auto;background:#FFFDF5;border:1px solid var(--line);border-radius:10px}
+pre code{background:none;border:0;padding:0;font-size:13px;line-height:1.65}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);font-weight:700}
+.note{padding:11px 14px;margin:14px 0;font-size:14px;background:#FFF9E3;border-left:3px solid var(--accent-hi);border-radius:0 8px 8px 0;color:var(--dim)}
+ul{margin:10px 0;padding-left:20px}
+li{margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.box b{display:block;font-size:15px;margin-bottom:4px}
+.box span{font-size:13px;color:var(--dim)}
+footer{max-width:900px;margin:0 auto;padding:0 20px 50px;font-size:13px;color:var(--dim)}
+footer a{color:var(--accent)}
+@media(max-width:600px){main{padding:20px 16px 56px}.hero h2{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FN 编译 · 专业版</h1>
+  <span class="sub">Profession</span>
+  <span class="sp"></span>
+  <a class="dl" href="https://ghproxy.net/https://github.com/FeiNanShu/duiyu-guide/releases/latest">下载</a>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>在手机上，把文本编成应用</h2>
+    <p>专业版是在普通版同一套语法上继续往下做的完整形态：编辑器里能写任意 Java，产物里能带本地模型，应用能直接读写 Wikidot 页面当自己的服务器。</p>
+    <p><span class="tag">FN 成员 / 堆域成员</span><span class="tag">Wikidot 账号登录</span><span class="tag">全程离线编译</span></p>
+  </div>
+
+  <section>
+    <h3>和普通版的差别</h3>
+    <table>
+      <tr><th>能力</th><th>普通版</th><th>专业版</th></tr>
+      <tr><td>页面段写 HTML / CSS / JavaScript</td><td>有</td><td>有</td></tr>
+      <tr><td>挂任意 Java、自定义 Activity</td><td>只给模板</td><td>可以自由写</td></tr>
+      <tr><td>内置模型（离线 AI）</td><td>无</td><td>随包内置</td></tr>
+      <tr><td><code>[[server]]</code> 读写服务器页</td><td>无</td><td>有</td></tr>
+      <tr><td>网络控制台</td><td>无</td><td>有</td></tr>
+      <tr><td>签名与云端后端</td><td>不生效</td><td>生效</td></tr>
+      <tr><td>转场动画时长</td><td>固定</td><td>可调</td></tr>
+    </table>
+    <div class="note">两个版本编出来的东西是同一种产物：原生 View，不是 WebView 壳，一个项目几百 KB。</div>
+  </section>
+
+  <section>
+    <h3>内置模型</h3>
+    <p>包里带一份量化模型，装完就能断网用。问语法、让它补页面、把需求翻成 <code>.duiyu</code>，都不用连外面的接口，也不用填 key。</p>
+  </section>
+
+  <section>
+    <h3>应用自带服务器</h3>
+    <p>不用自己搭后端。任意一个 Wikidot 站点的一页，就是你的数据库：一行一个 <code>键=值</code>，客户端直接读、直接写、没有就建。</p>
+    <h4>读</h4>
+<pre><code>[[server page=公告 k=公告 every=5m cache]]</code></pre>
+    <h4>写</h4>
+<pre><code>[[server page=存档 k=金币 w=100]]</code></pre>
+    <h4>建</h4>
+<pre><code>[[server page=商城 new=第一行]]</code></pre>
+    <h4>删</h4>
+<pre><code>[[server page=存档 k=金币 del]]</code></pre>
+    <p>页面不存在就自动建，分类不存在也能建。内容直接内嵌，不生成卡片、不套样式，样式由你自己在页面里写。</p>
+  </section>
+
+  <section>
+    <h3>中文名，英文短链</h3>
+    <p>Wikidot 的页面名不能是中文，写了会跳回主页。所以专业版带一张映射表：左边随便写中文，右边是真正的英文页名，打包时一起写进应用。</p>
+<pre><code>存档=api:save1
+公告=api:notice
+商城=api:shop</code></pre>
+    <p>之后你在源码里一直写 <code>page=存档</code> 就行，应用自己换算。</p>
+  </section>
+
+  <section>
+    <h3>网络控制台</h3>
+    <p>每个项目有一页控制台，<code>fn-项目名</code>。在里面改正文、发临时公告，所有装了这版应用的人下次刷新就会看到，不用重新发版。</p>
+    <div class="grid">
+      <div class="box"><b>改正文</b><span>直接编辑服务器页内容，发布即生效</span></div>
+      <div class="box"><b>临时公告</b><span>写进公告键，客户端轮询就能弹出</span></div>
+      <div class="box"><b>不用账号</b><span>读的人不需要注册任何东西</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>怎么进</h3>
+    <ul>
+      <li>用 Wikidot 账号登录，需要是 FN 成员或堆域成员</li>
+      <li>验证通过后本机记住，之后直接进</li>
+      <li>没有成员身份，就用普通版</li>
+    </ul>
+    <div class="note">专业版不收费。身份门槛只为了把编译器留在自己人手里。</div>
+  </section>
+
+  <section>
+    <h3>下载</h3>
+    <p>最新安装包在 Releases：<a href="https://github.com/FeiNanShu/duiyu-guide/releases/latest">duiyu-guide / releases</a>。当前版本 0.9.17。</p>
+    <p>语法与使用说明：<a href="./index.html">语法指南</a>。</p>
+  </section>
+</main>
+
+<footer>
+  FN 编译 · 堆域 / FN 站自研编译器
+</footer>
+</body>
+</html>
