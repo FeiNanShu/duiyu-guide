@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="FN 编译：在安卓设备上把文字编成可安装的 APK。HTML/CSS/JS 写页面，产物是原生 View，可挂 Java、可换引擎。">
+<meta name="description" content="FN 编译：在安卓设备上把文字编成可安装的 APK。STML / CSS / JS 写页面，产物是原生 View，可挂 Java、可换引擎。">
 <title>FN 编译 · 在手机里把文字编成 APK</title>
 <style>
 :root{
@@ -53,6 +53,7 @@ pre code{background:none;border:0;padding:0;font-size:12.8px;line-height:1.7;whi
 table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
 th,td{text-align:left;padding:8px 11px;border:1px solid var(--line);vertical-align:top}
 th{background:var(--panel);font-weight:700}
+td code{overflow-wrap:anywhere}
 
 .dlbox{background:linear-gradient(to bottom,#FFFBEA,#FFF3C4);border:1px solid #EBD68C;border-radius:16px;padding:22px}
 .dlbox h3{margin:0;font-size:17px}
@@ -98,7 +99,7 @@ footer p{max-width:none}
 
 <div class="hero">
   <h1>在手机里，<br>把文字编成 APK。</h1>
-  <p class="sub">FN 编译是一个跑在安卓设备上的编译器。页面写 HTML、CSS、JavaScript，要碰系统能力就挂 Java，要自绘就换引擎。从一张速查表到带自绘引擎的重度应用，是同一条流程。</p>
+  <p class="sub">FN 编译是一个跑在安卓设备上的编译器。页面用 STML 写——它自己的标签语言，不是 HTML；交互用 STML 指令或 JavaScript；要碰系统能力就挂 Java，要自绘就换引擎。从一张速查表到带自绘引擎的重度应用，是同一条流程。</p>
   <div class="acts">
     <a class="btn btn-main" href="#download">下载安装包</a>
     <a class="btn btn-ghost" href="./syntax.html">看语法速查</a>
@@ -114,8 +115,9 @@ footer p{max-width:none}
   <h2><span class="num">01</span>它是什么</h2>
   <p class="lead">一个把 <code>.duiyu</code> 纯文本编成可安装 APK 的安卓应用。</p>
   <p>写安卓应用的门槛，从来不在想法上，在环境上。装 SDK、配 JDK、等 Gradle、处理签名，一圈下来想法已经凉了。FN 编译把这套东西压进一个 App：新建一个文件夹，写几段文字，点编译，装上去看效果，改一行再编，循环非常短。</p>
-  <p>它没有发明新的界面语言。页面段里写的就是 HTML，样式就是 CSS，逻辑就是 JavaScript；需要碰系统能力时挂 Java，需要自己画就换引擎。会写网页的人几乎不用学新东西。</p>
-  <p><strong>产物不是 WebView 壳。</strong> <code>[[file:]]</code> 段会被解析成原生控件树，由引擎逐层构建，脚本走 Rhino 执行；只有 <code>[[web:]]</code> 段才真的进 WebView。所以启动、滚动、点击的手感跟原生应用没有区别。</p>
+  <p>它用自己的标签语言，叫 <strong>STML</strong>——不是 HTML。标签名跟 HTML 重名的那几个只是长得像，解析器是引擎里自己写的一份，只认一份白名单和一张固定的 CSS 属性表。所以会写网页的人几乎不用学新标签，但 HTML 里那些花活（<code>grid</code>、<code>z-index</code>、<code>rowspan</code>）在这儿不生效，得换写法。</p>
+  <p>交互也不一定写 JavaScript：<code>&lt;stml&gt;</code> 块里一条条方括号指令，点按钮、改文字、显隐、切页、读写服务器，一行干一件事。复杂的计算再用 <code>&lt;script&gt;</code>（Rhino），两者能混着用。完整指令表在 <a href="./intro.html">完整介绍</a> 的第三节。</p>
+  <p><strong>产物不是 WebView 壳。</strong> <code>[[file:]]</code> 段会被解析成原生控件树，由引擎逐层构建；只有 <code>[[web:]]</code> 段才真的进 WebView。所以启动、滚动、点击的手感跟原生应用没有区别。</p>
   <p><strong>上限不在这一层。</strong> 它负责的是“把工程变成包”：编译、权限、签名、服务器、分发。界面能做多重，取决于你写的代码和你挂的引擎——它可以只是一个速查页，也可以是一个完全自绘的沙盒。</p>
 </section>
 
@@ -130,8 +132,13 @@ footer p{max-width:none}
     </div>
     <div class="card">
       <h3>原生控件树</h3>
-      <p><code>[[file:]]</code> 渲染成原生 View，<code>[[web:]]</code> 才是 WebView。两边可以混用，网页里还能用 <code>native.方法名()</code> 调回 Java。</p>
-      <span class="tag">不是套壳</span>
+      <p><code>[[file:]]</code> 用 STML 写，渲染成原生 View；<code>[[web:]]</code> 才是 WebView。两边可以混用，网页里还能用 <code>native.方法名()</code> 调回 Java。</p>
+      <span class="tag">STML</span><span class="tag">不是套壳</span>
+    </div>
+    <div class="card">
+      <h3>交互不写 JS</h3>
+      <p><code>&lt;stml&gt;</code> 里一行一条方括号指令：点按钮、改字、显隐、切页、读写服务器。也能和 <code>&lt;script&gt;</code> 混着用。</p>
+      <span class="tag">方括号指令</span>
     </div>
     <div class="card">
       <h3>内置服务器读写</h3>
@@ -172,12 +179,12 @@ footer p{max-width:none}
     </div>
     <div class="card">
       <h3>能带动画</h3>
-      <p>原生页面支持 <code>animation</code>、<code>transition</code>、<code>rotate</code> / <code>scale</code> / <code>translate</code>；再往上的逐帧重绘就交给自绘引擎。</p>
+      <p>STML 页面支持 <code>animation</code>、<code>transition</code>、<code>rotate</code> / <code>scale</code> / <code>translate</code>；再往上的逐帧重绘就交给自绘引擎。</p>
       <span class="tag">CSS 动画</span>
     </div>
     <div class="card">
       <h3>能连后端</h3>
-      <p><code>[[server]]</code> 把外部页面当键值库，读、写、删、建、定时刷新、断网缓存都在编译期生成，不用自己架服务。</p>
+      <p><code>[[server]]</code> 或 <code>[read]</code> / <code>[write]</code> 把外部页面当键值库，读、写、删、建、定时刷新、断网缓存都现成，不用自己架服务。</p>
       <span class="tag">无后端</span>
     </div>
     <div class="card">
@@ -191,11 +198,11 @@ footer p{max-width:none}
       <span class="tag">可维护</span>
     </div>
   </div>
-  <p class="lead" style="margin:24px 0 8px">目前能查到的限制只有这几条，都和“能不能做”无关，只和“怎么写”有关：</p>
+  <p class="lead" style="margin:24px 0 8px">能查到的限制只有这几条，都和“能不能做”无关，只和“怎么写”有关：</p>
   <ul style="font-size:13.5px;color:var(--dim);padding-left:20px;max-width:820px">
     <li><code>engine/</code> 只吃 jar / dex / so / assets，不吃引擎自己的 <code>res</code>；引擎引用了自己的 <code>R.xxx</code>，就把资源改成 assets 或从 jar 内读。</li>
-    <li>原生页面的 CSS 是子集：不认 <code>display:grid</code>、<code>flex-wrap</code>、<code>rowspan</code>、<code>z-index</code>，两栏用 <code>table</code>；要完整 CSS 就写 <code>[[web:]]</code> 段。</li>
-    <li>写操作要登录态：<code>[[server]]</code> 写入前得先在同一站点登过录。</li>
+    <li>STML 的 CSS 是子集：<code>display:grid</code> 不认，<code>flex-wrap</code> / <code>overflow</code> / <code>z-index</code> 写得进但不生效，<code>rowspan</code> 不认——两栏用 <code>table</code>；要完整 CSS 就写 <code>[[web:]]</code> 段。</li>
+    <li>写操作要登录态：<code>[[server]]</code> 或 <code>[write]</code> 写入前得先在同一站点登过录。</li>
   </ul>
 </section>
 
@@ -216,10 +223,16 @@ onTap('go', function () {
 });
 &lt;/script&gt;
 [[/file]]</code></pre>
+  <p style="margin-top:16px">同一件事，也可以一行 JavaScript 都不写：</p>
+<pre><code>&lt;stml&gt;
+[when #go click]
+[set #tip text "被点了"]
+[/when]
+&lt;/stml&gt;</code></pre>
   <p>文件里只认段。段 = 一个页面，或一段 Java。页面有栈：启动显示第一段，<code>go('名字')</code> 压栈切换，系统返回键出栈。<strong>段外的内容会被静默丢弃</strong>，不报错也不显示。</p>
   <table>
     <tr><th>写法</th><th>里面放什么</th><th>编成什么</th></tr>
-    <tr><td><code>[[file:名]]</code></td><td>HTML 子集 + style + script</td><td>原生 View 树</td></tr>
+    <tr><td><code>[[file:名]]</code></td><td>STML 标签 + style + stml + script</td><td>原生 View 树</td></tr>
     <tr><td><code>[[web:名]]</code></td><td>完整 HTML</td><td>WebView，真 Chromium</td></tr>
     <tr><td><code>[[java:名]]</code></td><td>一个方法体</td><td>Main 里的方法</td></tr>
     <tr><td><code>[[file:类名:java]]</code></td><td>一整个 Java 类</td><td>独立类文件</td></tr>
