@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="堆域编译：在安卓手机里把文字编成可安装的 APK。HTML/CSS/JS 写页面，产物是原生 View。">
-<title>堆域编译 · 在手机里把文字编成 APK</title>
+<meta name="description" content="FN 编译：在安卓手机里把文字编成可安装的 APK。HTML/CSS/JS 写页面，产物是原生 View。">
+<title>FN 编译 · 在手机里把文字编成 APK</title>
 <style>
 :root{
   --txt:#1A1606; --dim:#6B5C1E; --line:#F0DFA0; --bg:#FFFDF7; --panel:#FFF9E3;
@@ -60,11 +60,6 @@ th{background:var(--panel);font-weight:700}
 .two .card:first-child{border-color:#CDE7B0;background:#FBFEF6}
 .two .card:last-child{border-color:#F0C9C9;background:#FFF9F9}
 
-figure{margin:16px 0 0}
-figure img{display:block;width:100%;max-width:300px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-figcaption{margin-top:7px;font-size:12.5px;color:var(--dim)}
-.shots{display:flex;gap:16px;flex-wrap:wrap}
-
 .dlbox{background:linear-gradient(to bottom,#FFFBEA,#FFF3C4);border:1px solid #EBD68C;border-radius:16px;padding:22px}
 .dlbox h3{margin:0;font-size:17px}
 .dlbox .v{font-size:12.5px;color:var(--dim);margin:5px 0 16px}
@@ -93,7 +88,7 @@ footer a{color:var(--dim)}
 
 <header>
   <div class="hrow">
-    <span class="logo"><i></i>堆域编译</span>
+    <span class="logo"><i></i>FN 编译</span>
     <nav class="nav">
       <a href="#what">是什么</a>
       <a href="#feat">特点</a>
@@ -108,7 +103,7 @@ footer a{color:var(--dim)}
 
 <div class="hero">
   <h1>在手机里，<br>把文字编成 APK。</h1>
-  <p class="sub">堆域编译是一个跑在安卓设备上的编译器。写几段 HTML、CSS、JavaScript，点一下编译，就能装到手机上看效果——不装 SDK，不配 JDK，不连电脑。</p>
+  <p class="sub">FN 编译是一个跑在安卓设备上的编译器。写几段 HTML、CSS、JavaScript，点一下编译，就能装到手机上看效果——不装 SDK，不配 JDK，不连电脑。</p>
   <div class="acts">
     <a class="btn btn-main" href="#download">下载安装包</a>
     <a class="btn btn-ghost" href="./syntax.html">看语法速查</a>
@@ -123,7 +118,7 @@ footer a{color:var(--dim)}
 <section id="what">
   <h2><span class="num">01</span>它是什么</h2>
   <p class="lead">一个把 <code>.duiyu</code> 纯文本编成可安装 APK 的安卓应用。</p>
-  <p>写安卓应用的门槛，从来不在想法上，在环境上。装 SDK、配 JDK、等 Gradle、处理签名，一圈下来想法已经凉了。堆域编译把这套东西压进一个 App：新建一个文件夹，写几段文字，点编译，装上去看效果，改一行再编，循环非常短。</p>
+  <p>写安卓应用的门槛，从来不在想法上，在环境上。装 SDK、配 JDK、等 Gradle、处理签名，一圈下来想法已经凉了。FN 编译把这套东西压进一个 App：新建一个文件夹，写几段文字，点编译，装上去看效果，改一行再编，循环非常短。</p>
   <p>它没有发明新的界面语言。页面段里写的就是 HTML，样式就是 CSS，逻辑就是 JavaScript；只有需要碰系统能力的时候，才挂一点 Java 上去。会写网页的人几乎不用学新东西。</p>
   <p><strong>产物不是 WebView 壳。</strong> <code>[[file:]]</code> 段会被解析成原生控件树，由引擎逐层构建，脚本走 Rhino 执行；只有 <code>[[web:]]</code> 段才真的进 WebView。所以启动、滚动、点击的手感跟原生应用没有区别。</p>
 </section>
@@ -144,7 +139,7 @@ footer a{color:var(--dim)}
     </div>
     <div class="card">
       <h3>内置服务器读写</h3>
-      <p><code>[[server page=存档 k=金币]]</code> 一行，把 Wikidot 页面当键值库用。读、写、删、建、定时刷新、断网缓存，全都有。</p>
+      <p><code>[[server page=存档 k=金币]]</code> 一行，把外部页面当键值库用。读、写、删、建、定时刷新、断网缓存，全都有。</p>
       <span class="tag">不用自己搭后端</span>
     </div>
     <div class="card">
@@ -189,16 +184,6 @@ footer a{color:var(--dim)}
       </ul>
     </div>
   </div>
-  <div class="shots">
-    <figure>
-      <img src="images/app-projects.png" alt="项目列表">
-      <figcaption>项目列表 · 每项是一个文件夹</figcaption>
-    </figure>
-    <figure>
-      <img src="images/app-settings.png" alt="应用设置">
-      <figcaption>应用设置 · 名字、包名、版本、图标</figcaption>
-    </figure>
-  </div>
 </section>
 
 <section id="syntax">
@@ -239,7 +224,7 @@ onTap('go', function () {
   <h2><span class="num">05</span>下载</h2>
   <p class="lead">安卓 6.0 以上，直接装，不需要电脑。</p>
   <div class="dlbox">
-    <h3>堆域编译 · 安卓版</h3>
+    <h3>FN 编译 · 安卓版</h3>
     <div class="v">当前版本 0.9.43 · 约 43 MB · 全离线编译</div>
     <div class="acts">
       <a class="btn btn-main" href="https://github.com/FeiNanShu/duiyu-guide/releases">从 Releases 下载</a>
@@ -250,7 +235,8 @@ onTap('go', function () {
 </section>
 
 <footer>
-  <p>堆域编译 · <a href="https://github.com/FeiNanShu/duiyu-guide">GitHub 仓库</a> · <a href="https://github.com/FeiNanShu/duiyu-compiler">编译器源码</a></p>
+  <p>FN 编译 · <a href="https://github.com/FeiNanShu/duiyu-guide">GitHub 仓库</a> · <a href="https://github.com/FeiNanShu/duiyu-compiler">编译器源码</a></p>
+  <p>FN 是作者名字缩写，不是站点；分发渠道只有堆域应用市场。</p>
   <p>语法随版本变动，以安装包里的实际实现为准。</p>
 </footer>
 
