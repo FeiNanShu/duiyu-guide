@@ -37,6 +37,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
 th,td{text-align:left;padding:7px 10px;border:1px solid var(--line);vertical-align:top}
 th{background:var(--panel);font-weight:700}
+td code{overflow-wrap:anywhere;white-space:normal}
 .note{padding:10px 13px;margin:12px 0;font-size:13px;background:#FFF9E3;border-left:3px solid var(--accent-hi);border-radius:0 8px 8px 0;color:var(--dim)}
 .hide{display:none}
 .empty{display:none;padding:24px 0;color:var(--dim);font-size:14px;text-align:center}
@@ -51,7 +52,7 @@ footer a{color:var(--accent)}
 <header>
   <div class="hrow">
     <h1>语法速查</h1>
-    <a class="dl" href="./pro.html">完整介绍</a>
+    <a class="dl" href="./intro.html">完整介绍</a>
   </div>
   <div class="search"><input id="q" type="search" placeholder="搜：按钮、居中、切页、server、报错…"></div>
   <div class="chips">
@@ -64,6 +65,7 @@ footer a{color:var(--accent)}
     <a class="chip" href="#a7">列表表格</a>
     <a class="chip" href="#a8">图视频</a>
     <a class="chip" href="#a9">选择器</a>
+    <a class="chip" href="#s1">STML</a>
     <a class="chip" href="#b1">事件</a>
     <a class="chip" href="#b2">读写</a>
     <a class="chip" href="#b3">跳转</a>
@@ -79,7 +81,7 @@ footer a{color:var(--accent)}
 
 <main>
 
-  <h2 id="a1">一、最小骨架</h2>
+  <h2 id="a1">一、最小骶架</h2>
   <p class="lead">一个能跑的应用就这么多。复制改字即可。</p>
   <div class="card">
     <h4>整份文件</h4>
@@ -108,7 +110,7 @@ onTap('go', function () {
   <p class="lead">段外的东西编译时直接丢，不报错也不显示。</p>
   <table>
     <tr><th>写法</th><th>用途</th></tr>
-    <tr><td><code>[[file:名]]</code></td><td>原生页面：HTML + style + script</td></tr>
+    <tr><td><code>[[file:名]]</code></td><td>原生页面：STML 标签 + style + stml + script</td></tr>
     <tr><td><code>[[web:名]]</code></td><td>WebView 网页，能跑完整前端</td></tr>
     <tr><td><code>[[java:名]]</code></td><td>一个方法体，注入 Main</td></tr>
     <tr><td><code>[[java:名:a,b]]</code></td><td>带两个 String 参数的方法</td></tr>
@@ -411,7 +413,101 @@ color: transparent;</code></pre>
   </table>
   <div class="note">多条用逗号分开就是「任一命中」：<code>h1,h2,h3{color:#111}</code>。CSS 里后面的规则覆盖前面，同一条里写后面的属性也一样。</div>
 
-  <h2 id="b1">十、事件</h2>
+  <h2 id="s1">十、STML 行为块</h2>
+  <p class="lead">页面里放一块 <code>&lt;stml&gt;</code>，一条条方括号指令写交互，一行 JS 都不用。</p>
+
+  <div class="card">
+    <h4>放哪、长什么样 <span class="k ok">先抄这个</span></h4>
+<pre><code>[[file:计数]]
+&lt;button id="add"&gt;+1&lt;/button&gt;
+&lt;p id="n"&gt;0&lt;/p&gt;
+
+&lt;stml&gt;
+[when #add click]
+[set #n 数 +1]
+[set #n text from(#n 数)]
+&lt;/stml&gt;
+[[/file]]</code></pre>
+    <div class="why">跟 <code>&lt;style&gt;</code>、<code>&lt;script&gt;</code> 一样写在页面段里，位置随便。编译期被抽走，不进 View 树。</div>
+  </div>
+
+  <div class="card">
+    <h4>指令表</h4>
+  <table>
+    <tr><th>指令</th><th>作用</th></tr>
+    <tr><td><code>[when 选择器 click]</code></td><td>点击</td></tr>
+    <tr><td><code>[when 选择器 press]</code> / <code>[when 选择器 hold(600)]</code></td><td>按下 / 按住 600 毫秒</td></tr>
+    <tr><td><code>[when load]</code></td><td>页面加载时跑一次</td></tr>
+    <tr><td><code>[set 选择器 槽 值]</code></td><td>写文字、输入值、图片、样式、状态</td></tr>
+    <tr><td><code>[set 选择器 =&gt; .类名]</code></td><td>换 class</td></tr>
+    <tr><td><code>[show …]</code> <code>[hide …]</code></td><td>显 / 隐（GONE）</td></tr>
+    <tr><td><code>[add 容器 &lt;标签…&gt;]</code></td><td>现场插节点</td></tr>
+    <tr><td><code>[remove …]</code></td><td>摘掉节点</td></tr>
+    <tr><td><code>[go 页面]</code></td><td>切页</td></tr>
+    <tr><td><code>[scroll …]</code></td><td>滚到某个控件</td></tr>
+    <tr><td><code>[if 条件] … [else] … [/if]</code></td><td>分支</td></tr>
+    <tr><td><code>[each 列表] … [/each]</code></td><td>循环</td></tr>
+    <tr><td><code>[logic 名] … [/logic]</code> + <code>[var 名]</code></td><td>定义 / 调用一段指令</td></tr>
+    <tr><td><code>[wait 800]</code></td><td>延时（可写 <code>2s</code> <code>1m</code>），把块切成两半</td></tr>
+    <tr><td><code>[save 键 值]</code> <code>[load 键 into:#id]</code></td><td>存 / 读本地</td></tr>
+    <tr><td><code>[read …]</code> <code>[write …]</code> <code>[delete …]</code></td><td>服务器读写删</td></tr>
+    <tr><td><code>[import … into:src]</code></td><td>选文件塞进控件</td></tr>
+  </table>
+  </div>
+
+  <div class="card">
+    <h4>选择器只有四种</h4>
+<pre><code>#id      .类名      标签名      *
+#list .item          后代
+#list .item(2)       第二个</code></pre>
+    <div class="why">不认 CSS 那套 <code>&gt;</code> <code>+</code> <code>~</code>、<code>[attr=值]</code>、<code>:active</code>，写了选不到。</div>
+  </div>
+
+  <div class="card">
+    <h4>[set] 的槽</h4>
+  <table>
+    <tr><th>槽</th><th>说明</th></tr>
+    <tr><td><code>text</code> / <code>value</code> / <code>src</code></td><td>文字 / 输入框 / 图片</td></tr>
+    <tr><td><code>width height background background-color color font-size opacity display padding margin-top font-weight border-radius</code></td><td>直接改样式，裸数字是 dp</td></tr>
+    <tr><td>自定义名字，如 <code>数</code> <code>开</code></td><td>状态：<code>[set #n 数 +1]</code> 自增，<code>[set #n 数 0]</code> 赋值，读回 <code>from(#n 数)</code></td></tr>
+  </table>
+  </div>
+
+  <div class="card">
+    <h4>值从哪来</h4>
+<pre><code>from(#id)          控件文字
+from(#id 槽)       控件的某个状态
+from(--名)         全局量
+from(这条)         循环当前项
+"引号里的话"        原样字符串</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>全局量与公告页</h4>
+<pre><code>&lt;stml&gt;
+[when load]
+[set #body text from(--公告)]
+&lt;/stml&gt;</code></pre>
+    <div class="why">读 <code>from(--名)</code>，写 <code>[set : --名 值]</code>（冒号后必须正好两个词）。公告就是名字叫「公告」的全局量，由程序 <code>setGlobal("公告", 文字)</code> 预置。</div>
+  </div>
+
+  <div class="card">
+    <h4>服务器读写</h4>
+<pre><code>[read site:duiyu-api.wikidot.com page:存档 key:金币 into:#coin]
+[write site:duiyu-api.wikidot.com page:存档 key:金币 value:from(#coin)]
+[delete site:duiyu-api.wikidot.com page:存档 key:金币]</code></pre>
+    <div class="why">写和删要登录态（先在 <code>[[web:]]</code> 里登录过同站点）；<code>site:</code> 不写默认 <code>duiyu-api.wikidot.com</code>。</div>
+  </div>
+
+  <div class="card">
+    <h4>坑 <span class="k warn">踩过</span></h4>
+<pre><code>块必须收口   [/when] [/if] [/each] [/logic]
+状态每次进页面清空，跨页用 [save] / [load]
+槽名写错不报错，会悄悄存成自定义状态
+同一件事别 [when] 和 onTap 各绑一遍</code></pre>
+  </div>
+
+  <h2 id="b1">十一、事件</h2>
 
   <div class="card">
     <h4>点一下就干点什么 <span class="k ok">最常用</span></h4>
@@ -456,7 +552,7 @@ color: transparent;</code></pre>
 });</code></pre>
   </div>
 
-  <h2 id="b2">十一、读写</h2>
+  <h2 id="b2">十二、读写</h2>
   <table>
     <tr><th>想做什么</th><th>写法</th></tr>
     <tr><td>写文字</td><td><code>setText('id','内容')</code></td></tr>
@@ -492,7 +588,7 @@ clearInterval(t);</code></pre>
     <div class="why">切页时自动清掉，不用手动收尾。</div>
   </div>
 
-  <h2 id="b3">十二、跳转与调用</h2>
+  <h2 id="b3">十三、跳转与调用</h2>
 
   <div class="card">
     <h4>切页</h4>
@@ -512,7 +608,7 @@ go('java:doLogin');</code></pre>
 &lt;a href="duiyu://java:doLogin"&gt;登录&lt;/a&gt;</code></pre>
   </div>
 
-  <h2 id="b4">十三、网络</h2>
+  <h2 id="b4">十四、网络</h2>
 
   <div class="card">
     <h4>异步取数据 <span class="k ok">推荐</span></h4>
@@ -542,7 +638,7 @@ go('java:doLogin');</code></pre>
     <div class="why">[[web:]] 是真 Chromium，原生 fetch、XHR、localStorage 全都能用。</div>
   </div>
 
-  <h2 id="b5">十四、服务器段</h2>
+  <h2 id="b5">十五、服务器段</h2>
   <p class="lead">拿一个 Wikidot 页面当键值存储，不用自己搭后端。</p>
 
   <div class="card">
@@ -590,7 +686,7 @@ go('java:doLogin');</code></pre>
 
   <div class="note">写操作要登录态：先在 <code>[[web:]]</code> 里登录同一个站点，cookie 在产物内共享，<code>[[server]]</code> 才写得进去。失败会直接显示「保存被拒（HTTP 403，需要登录）」，不吞错误。</div>
 
-  <h2 id="b6">十五、Java 段</h2>
+  <h2 id="b6">十六、Java 段</h2>
 
   <div class="card">
     <h4>一个方法</h4>
@@ -659,7 +755,7 @@ public static Main INS;
     <div class="why">类体和清单注册都自动生成。</div>
   </div>
 
-  <h2 id="b7">十六、模板</h2>
+  <h2 id="b7">十七、模板</h2>
   <p class="lead">编译期展开，不进运行时。用来少写重复 HTML。</p>
 
   <div class="card">
@@ -701,7 +797,7 @@ public static Main INS;
     <div class="why">反斜杠转义，编译后就是两个方括号。</div>
   </div>
 
-  <h2 id="b8">十七、配置 duiyu.conf</h2>
+  <h2 id="b8">十八、配置 duiyu.conf</h2>
 <pre><code>name=堆域浏览器
 pkg=browser
 ver=0.9.35
@@ -724,7 +820,7 @@ storepass=</code></pre>
     <tr><td><code>keystore</code> <code>alias</code> <code>storepass</code></td><td>自己的签名，覆盖升级不冲突</td></tr>
   </table>
 
-  <h2 id="c1">十八、这些别写</h2>
+  <h2 id="c1">十九、这些别写</h2>
   <table>
     <tr><th>写法</th><th>结果</th><th>改用</th></tr>
     <tr><td><code>display:grid</code></td><td>不生效</td><td>flex 或 table</td></tr>
@@ -744,7 +840,7 @@ storepass=</code></pre>
     <tr><td><code>position:relative</code></td><td>不认</td><td>absolute / fixed</td></tr>
   </table>
 
-  <h2 id="c2">十九、报错怎么读</h2>
+  <h2 id="c2">二十、报错怎么读</h2>
   <table>
     <tr><th>报错</th><th>原因</th><th>改法</th></tr>
     <tr><td>Duplicate method</td><td>两个文件里有同名 Java 方法</td><td>改名，或只留一处</td></tr>
@@ -759,7 +855,7 @@ storepass=</code></pre>
 
   <div class="note">报错面板会给文件名、行号和原始信息。先看行号，再回到那一段；段外的内容不参与编译，报错一般都在段内。</div>
 
-  <h2>二十、抄了就能用的三块</h2>
+  <h2>二十一、抄了就能用的三块</h2>
 
   <div class="card">
     <h4>登录框</h4>
@@ -821,7 +917,7 @@ onChange('dark', function (v) {
 </main>
 
 <footer>
-  <p>FN 编译 · 语法速查 · 对应 0.9.35。<a href="./pro.html">完整介绍</a> · <a href="./">首页</a></p>
+  <p>FN 编译 · 语法速查 · 对应 0.9.43。<a href="./intro.html">完整介绍</a> · <a href="./">首页</a></p>
 </footer>
 
 <div class="toastbar" id="tb">已复制</div>
