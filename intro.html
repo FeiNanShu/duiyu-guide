@@ -26,7 +26,6 @@ pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.65;di
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
 th,td{text-align:left;padding:7px 10px;border:1px solid var(--line);vertical-align:top}
 th{background:var(--panel);font-weight:700}
-td code{overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--dim);margin:0 5px 5px 0}
 .note{padding:10px 13px;margin:12px 0;font-size:13px;background:var(--panel);border-left:3px solid var(--hi);border-radius:0 8px 8px 0;color:var(--dim)}
 .stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--dim)}
@@ -53,9 +52,9 @@ footer a{color:var(--dim)}
 
 <h2>它是什么</h2>
 <p>把 <code>.duiyu</code> 文本编成可安装的 APK。整条工具链在设备内跑：aapt2、javac、d8、打包、对齐、签名，不连电脑，不连服务器。</p>
-<p>产物是原生 View 树，不是网页壳。页面用 STML 写——一套自家的标签语言，不是 HTML；交互用 STML 指令，或者 Rhino 里的 JavaScript；要系统能力就写 Java，要逐帧自绘就把引擎整个搬进来。</p>
+<p>产物是原生 View 树，不是网页壳。页面就写 HTML 标签和 CSS，没有另一套标签语言；交互可以不写 JavaScript——页面里加一块 <code>&lt;stml&gt;</code>，用方括号指令顶掉 JS 那部分，复杂的再交给 Rhino；要系统能力就写 Java，要逐帧自绘就把引擎整个搬进来。</p>
 <p>
-  <span class="tag">STML / CSS / JS</span><span class="tag">原生 View</span><span class="tag">CSS 动画</span>
+  <span class="tag">HTML / CSS</span><span class="tag">STML 顶掉 JS</span><span class="tag">原生 View</span><span class="tag">CSS 动画</span>
   <span class="tag">自定义引擎</span><span class="tag">服务器读写</span><span class="tag">离线出包</span>
 </p>
 <div class="stats">
@@ -69,7 +68,7 @@ footer a{color:var(--dim)}
 <p>页面有栈：启动显示第一个页面段，<code>go('名字')</code> 压栈切换，系统返回键出栈。</p>
 <table>
   <tr><th>写法</th><th>里面放什么</th><th>编成什么</th></tr>
-  <tr><td><code>[[file:名]]</code></td><td>STML 标签 + style + stml + script</td><td>原生 View；STML 与 Rhino 跑在上面</td></tr>
+  <tr><td><code>[[file:名]]</code></td><td>HTML 标签 + style + stml + script</td><td>原生 View；指令与 Rhino 跑在上面</td></tr>
   <tr><td><code>[[web:名]]</code></td><td>完整 HTML</td><td>WebView，真 Chromium</td></tr>
   <tr><td><code>[[java:名]]</code></td><td>一个方法体</td><td>Main 里的方法</td></tr>
   <tr><td><code>[[file:类名:java]]</code></td><td>一整个 Java 类</td><td><code>com.duiyu.app</code> 下的类</td></tr>
@@ -84,7 +83,7 @@ footer a{color:var(--dim)}
 </table>
 
 <h2>二、页面段能写什么</h2>
-<p class="lead">原生渲染，不走 WebView。里面四块：STML 标签、<code>&lt;style&gt;</code>、<code>&lt;stml&gt;</code>、<code>&lt;script&gt;</code>，顺序不限，后三块都能写多段——编译期就被抽走，只有标签进 View 树。</p>
+<p class="lead">原生渲染，不走 WebView。里面四块：HTML 标签、<code>&lt;style&gt;</code>、<code>&lt;stml&gt;</code>、<code>&lt;script&gt;</code>，顺序不限，后三块都能写多段——编译期就被抽走，只有标签进 View 树。</p>
 
 <h3>标签</h3>
 <table>
@@ -119,9 +118,9 @@ footer a{color:var(--dim)}
 <p>图片放项目里任意位置，编译时收进 <code>assets/img/</code>，写相对路径即可；视频进 <code>assets/media/</code>，支持 <code>mp4 m3u8 ts webm mkv mov</code>。<code>stream</code> 是流式播放器。页面转场、透明度、缩放动画的时长可调。</p>
 
 <h2>三、STML</h2>
-<p class="lead">先把一件事说死：原生页面写的不是 HTML。</p>
-<p>它是一套自己的标签语言，叫 STML。跟 HTML 重名的那些标签（<code>div</code> <code>p</code> <code>table</code> <code>button</code>）只是长得像——解析器是引擎里自己写的一份，只认白名单里的标签和一张固定的 CSS 属性表，HTML 的全套规则在这儿不成立。像的好处是会写网页的人不用学新标签；不像的地方写在第十二节里，都是“怎么写”的问题，不是“能不能做”的问题。</p>
-<p>一个页面段由四块组成，顺序随便：<strong>标签</strong>（画界面）、<code>&lt;style&gt;</code>（CSS）、<code>&lt;stml&gt;</code>（行为指令）、<code>&lt;script&gt;</code>（Rhino 里的 JS）。后三块在编译期就从标签里抽走了，不进 View 树。交互可以三选一：只写 STML、只写 JS、或者 STML 管骨架 JS 管复杂逻辑。</p>
+<p class="lead">页面还是 HTML 标签和 CSS，没有另一套标签语言。STML 顶掉的是 JavaScript。</p>
+<p><code>&lt;stml&gt;</code> 是页面段里的一个可选块，跟 <code>&lt;style&gt;</code>、<code>&lt;script&gt;</code> 并列。里面一行一条方括号指令，干的就是本来得用 JS 来干的那摊事：绑点击、改文字、显隐、切页、分支、循环、记状态、读写服务器。不写一行 JS，页面照样能点、能算、能存。</p>
+<p>所以一个页面段是这样四块，顺序随便：<strong>标签</strong>（HTML，画界面）、<code>&lt;style&gt;</code>（CSS，管样式）、<code>&lt;stml&gt;</code>（管交互，替 JS）、<code>&lt;script&gt;</code>（Rhino 里的 JS，管复杂逻辑）。后三块在编译期就从标签里抽走了，不进 View 树。交互三选一：只写 STML、只写 JS，或者常用的用 STML、复杂的扔 JS。</p>
 
 <h3>最小的 STML</h3>
 <pre><code>[[file:计数]]
@@ -142,8 +141,7 @@ footer a{color:var(--dim)}
   <tr><td><code>[when 选择器 click]</code></td><td>点击时跑块里的指令</td></tr>
   <tr><td><code>[when 选择器 press]</code><br><code>[when 选择器 hold(600)]</code></td><td>按下就触发 / 按住 600 毫秒触发；不写毫秒就是按下即触发</td></tr>
   <tr><td><code>[when load]</code></td><td>页面加载时跑一次，不等用户点</td></tr>
-  <tr><td><code>[set 选择器 槽 值]</code></td><td>写文字、输入值、图片、CSS，或者自己记一个状态（见下）</td></tr>
-  <tr><td><code>[set 选择器 =&gt; .类名]</code></td><td>换 class，样式立刻重算</td></tr>
+  <tr><td><code>[set 选择器 槽 值]</code></td><td>写文字、输入值、换图片，或者自己记一个状态（见下）</td></tr>
   <tr><td><code>[show 选择器]</code> <code>[hide 选择器]</code></td><td>显示 / 隐藏，隐藏是不占位的 GONE</td></tr>
   <tr><td><code>[add 容器 &lt;标签…&gt;]</code></td><td>现场造节点插进容器，造出来的节点照样能绑事件</td></tr>
   <tr><td><code>[remove 选择器]</code></td><td>从父容器里摘掉</td></tr>
@@ -161,7 +159,6 @@ footer a{color:var(--dim)}
 
 <h3>选择器</h3>
 <p>只有四种写法：<code>#id</code>、<code>.类名</code>、<code>标签名</code>、<code>*</code>。中间用空格表示后代：<code>#list .item</code>、<code>.card button</code>。末尾加括号取第几个：<code>#list .item(2)</code> 是第二个。</p>
-<p>它跟 CSS 选择器不是一套：<code>&gt;</code> <code>+</code> <code>~</code>、<code>[attr=值]</code>、<code>:active</code> 这些在 STML 里不认，写了选不到东西。</p>
 
 <h3>值从哪来</h3>
 <table>
@@ -180,7 +177,7 @@ footer a{color:var(--dim)}
   <tr><td><code>text</code></td><td>写文字（<code>p</code> <code>h1</code> <code>button</code> 都算）</td></tr>
   <tr><td><code>value</code></td><td>写输入框</td></tr>
   <tr><td><code>src</code></td><td>换图片，值写 <code>assets/img/</code> 下的文件名</td></tr>
-  <tr><td><code>width</code> <code>height</code> <code>background</code> <code>background-color</code> <code>color</code> <code>font-size</code> <code>opacity</code> <code>display</code> <code>padding</code> <code>margin-top</code> <code>font-weight</code> <code>border-radius</code></td><td>直接改样式，值不用带单位就是 dp</td></tr>
+  <tr><td><code>width</code> <code>height</code> <code>background</code> <code>background-color</code> <code>color</code> <code>font-size</code> <code>opacity</code> <code>display</code> <code>padding</code> <code>margin-top</code> <code>font-weight</code> <code>border-radius</code></td><td>改这几项属性，值不用带单位就是 dp</td></tr>
   <tr><td>随便起个名字，比如 <code>数</code> <code>开</code> <code>选中</code></td><td>记一个挂在控件上的状态：<code>[set #n 数 +1]</code> 自增，<code>[set #n 数 0]</code> 赋值，回来用 <code>from(#n 数)</code> 取</td></tr>
 </table>
 <p>带 <code>+</code> / <code>-</code> 开头就按加减算，不带就当赋值。状态的键是“控件 + 槽名”，不同控件同名互不干扰。</p>
@@ -235,7 +232,7 @@ footer a{color:var(--dim)}
   <li>状态每次进页面清空（预置的全局量除外）。要跨页、跨启动，用 <code>[save]</code> / <code>[load]</code>。</li>
   <li>块忘了收口，后面的指令会被整段吞进块里，表现为“写了很多但只有第一段生效”。</li>
   <li>STML 跑在 View 树建好之后，改的是运行时；要加节点用 <code>[add]</code>，别指望它改编译期结构。</li>
-  <li>选择器只认 <code>#id</code> <code>.类名</code> 标签，写 CSS 那套 <code>:first-child</code> 选不到。</li>
+  <li>选择器只认 <code>#id</code> <code>.类名</code> 标签，别的一律选不到。</li>
   <li><code>[set]</code> 的槽名写错不会报错，会当成一个自定义状态悄悄存起来——表现是“字没变”。</li>
 </ul>
 
@@ -351,7 +348,8 @@ storepass=</code></pre>
 
 <h2 id="download">十三、下载</h2>
 <p>安卓 6.0 以上，直接装，不需要电脑。当前版本 0.9.43。</p>
-<p><a href="https://github.com/FeiNanShu/duiyu-guide/releases">releases</a> · <a href="./syntax.html">语法速查</a> · <a href="./">首页</a></p>
+<p><a href="https://github.com/FeiNanShu/duiyu-guide/releases/download/0.9.43/duiyu-compiler-0.9.43-noai.apk">主链</a> · <a href="https://aka.doubaocdn.com/s/J4pJijZWVk">副链</a></p>
+<p><a href="./syntax.html">语法速查</a> · <a href="./">首页</a></p>
 <p class="lead">只有一个版本。</p>
 
 </main>
