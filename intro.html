@@ -26,6 +26,7 @@ pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.65;di
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
 th,td{text-align:left;padding:7px 10px;border:1px solid var(--line);vertical-align:top}
 th{background:var(--panel);font-weight:700}
+td code{overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--dim);margin:0 5px 5px 0}
 .note{padding:10px 13px;margin:12px 0;font-size:13px;background:var(--panel);border-left:3px solid var(--hi);border-radius:0 8px 8px 0;color:var(--dim)}
 .stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--dim)}
@@ -52,9 +53,9 @@ footer a{color:var(--dim)}
 
 <h2>它是什么</h2>
 <p>把 <code>.duiyu</code> 文本编成可安装的 APK。整条工具链在设备内跑：aapt2、javac、d8、打包、对齐、签名，不连电脑，不连服务器。</p>
-<p>产物是原生 View 树，不是网页壳；要系统能力就写 Java；要逐帧自绘就把引擎整个搬进来。</p>
+<p>产物是原生 View 树，不是网页壳。页面用 STML 写——一套自家的标签语言，不是 HTML；交互用 STML 指令，或者 Rhino 里的 JavaScript；要系统能力就写 Java，要逐帧自绘就把引擎整个搬进来。</p>
 <p>
-  <span class="tag">HTML / CSS / JS</span><span class="tag">原生 View</span><span class="tag">CSS 动画</span>
+  <span class="tag">STML / CSS / JS</span><span class="tag">原生 View</span><span class="tag">CSS 动画</span>
   <span class="tag">自定义引擎</span><span class="tag">服务器读写</span><span class="tag">离线出包</span>
 </p>
 <div class="stats">
@@ -68,7 +69,7 @@ footer a{color:var(--dim)}
 <p>页面有栈：启动显示第一个页面段，<code>go('名字')</code> 压栈切换，系统返回键出栈。</p>
 <table>
   <tr><th>写法</th><th>里面放什么</th><th>编成什么</th></tr>
-  <tr><td><code>[[file:名]]</code></td><td>HTML 子集 + style + script</td><td>原生 View，脚本走 Rhino</td></tr>
+  <tr><td><code>[[file:名]]</code></td><td>STML 标签 + style + stml + script</td><td>原生 View；STML 与 Rhino 跑在上面</td></tr>
   <tr><td><code>[[web:名]]</code></td><td>完整 HTML</td><td>WebView，真 Chromium</td></tr>
   <tr><td><code>[[java:名]]</code></td><td>一个方法体</td><td>Main 里的方法</td></tr>
   <tr><td><code>[[file:类名:java]]</code></td><td>一整个 Java 类</td><td><code>com.duiyu.app</code> 下的类</td></tr>
@@ -83,7 +84,7 @@ footer a{color:var(--dim)}
 </table>
 
 <h2>二、页面段能写什么</h2>
-<p class="lead">原生渲染，不走 WebView。里面三块：HTML、<code>&lt;style&gt;</code>、<code>&lt;script&gt;</code>，顺序不限，style 和 script 可以写多段。</p>
+<p class="lead">原生渲染，不走 WebView。里面四块：STML 标签、<code>&lt;style&gt;</code>、<code>&lt;stml&gt;</code>、<code>&lt;script&gt;</code>，顺序不限，后三块都能写多段——编译期就被抽走，只有标签进 View 树。</p>
 
 <h3>标签</h3>
 <table>
@@ -117,7 +118,128 @@ footer a{color:var(--dim)}
 <h3>图片与视频</h3>
 <p>图片放项目里任意位置，编译时收进 <code>assets/img/</code>，写相对路径即可；视频进 <code>assets/media/</code>，支持 <code>mp4 m3u8 ts webm mkv mov</code>。<code>stream</code> 是流式播放器。页面转场、透明度、缩放动画的时长可调。</p>
 
-<h2>三、脚本</h2>
+<h2>三、STML</h2>
+<p class="lead">先把一件事说死：原生页面写的不是 HTML。</p>
+<p>它是一套自己的标签语言，叫 STML。跟 HTML 重名的那些标签（<code>div</code> <code>p</code> <code>table</code> <code>button</code>）只是长得像——解析器是引擎里自己写的一份，只认白名单里的标签和一张固定的 CSS 属性表，HTML 的全套规则在这儿不成立。像的好处是会写网页的人不用学新标签；不像的地方写在第十二节里，都是“怎么写”的问题，不是“能不能做”的问题。</p>
+<p>一个页面段由四块组成，顺序随便：<strong>标签</strong>（画界面）、<code>&lt;style&gt;</code>（CSS）、<code>&lt;stml&gt;</code>（行为指令）、<code>&lt;script&gt;</code>（Rhino 里的 JS）。后三块在编译期就从标签里抽走了，不进 View 树。交互可以三选一：只写 STML、只写 JS、或者 STML 管骨架 JS 管复杂逻辑。</p>
+
+<h3>最小的 STML</h3>
+<pre><code>[[file:计数]]
+&lt;button id="add"&gt;+1&lt;/button&gt;
+&lt;p id="n"&gt;0&lt;/p&gt;
+
+&lt;stml&gt;
+[when #add click]
+[set #n 数 +1]
+[set #n text from(#n 数)]
+&lt;/stml&gt;
+[[/file]]</code></pre>
+<p>三行，没有一个 JavaScript：<code>[when … click]</code> 绑点击，<code>[set … +1]</code> 把分量加一，<code>[set … text from(…)]</code> 把分量写回文字。</p>
+
+<h3>指令</h3>
+<table>
+  <tr><th>指令</th><th>干的事</th></tr>
+  <tr><td><code>[when 选择器 click]</code></td><td>点击时跑块里的指令</td></tr>
+  <tr><td><code>[when 选择器 press]</code><br><code>[when 选择器 hold(600)]</code></td><td>按下就触发 / 按住 600 毫秒触发；不写毫秒就是按下即触发</td></tr>
+  <tr><td><code>[when load]</code></td><td>页面加载时跑一次，不等用户点</td></tr>
+  <tr><td><code>[set 选择器 槽 值]</code></td><td>写文字、输入值、图片、CSS，或者自己记一个状态（见下）</td></tr>
+  <tr><td><code>[set 选择器 =&gt; .类名]</code></td><td>换 class，样式立刻重算</td></tr>
+  <tr><td><code>[show 选择器]</code> <code>[hide 选择器]</code></td><td>显示 / 隐藏，隐藏是不占位的 GONE</td></tr>
+  <tr><td><code>[add 容器 &lt;标签…&gt;]</code></td><td>现场造节点插进容器，造出来的节点照样能绑事件</td></tr>
+  <tr><td><code>[remove 选择器]</code></td><td>从父容器里摘掉</td></tr>
+  <tr><td><code>[go 页面名]</code></td><td>切页，压栈，返回键回来</td></tr>
+  <tr><td><code>[scroll 选择器]</code></td><td>平滑滚到某个控件</td></tr>
+  <tr><td><code>[if 条件] … [else] … [/if]</code></td><td>分支；条件支持 <code>=</code> <code>!=</code> <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>，裸值非空且不是 <code>0</code> / <code>false</code> 就算真</td></tr>
+  <tr><td><code>[each 列表] … [/each]</code></td><td>一行一项地循环，循环体里 <code>from(这条)</code> 是当前项</td></tr>
+  <tr><td><code>[logic 名] … [/logic]</code> / <code>[var 名]</code></td><td>定义一段可复用指令 / 调用它</td></tr>
+  <tr><td><code>[wait 800]</code></td><td>延时：默认毫秒，也可以写 <code>2s</code>、<code>1m</code>；它把当前块切成前后两半</td></tr>
+  <tr><td><code>[save 键 值]</code> <code>[load 键 into:选择器]</code></td><td>存本地 / 读回本地</td></tr>
+  <tr><td><code>[read …]</code> <code>[write …]</code> <code>[delete …]</code></td><td>服务器读写删，参数跟 <code>[[server]]</code> 同一套</td></tr>
+  <tr><td><code>[import 选择器 into:src]</code></td><td>开系统文件选择器；图片塞进 <code>img</code>，文本塞进控件</td></tr>
+  <tr><td><code>[/when]</code> <code>[/if]</code> <code>[/each]</code> <code>[/logic]</code></td><td>收块。四个块标签必须收</td></tr>
+</table>
+
+<h3>选择器</h3>
+<p>只有四种写法：<code>#id</code>、<code>.类名</code>、<code>标签名</code>、<code>*</code>。中间用空格表示后代：<code>#list .item</code>、<code>.card button</code>。末尾加括号取第几个：<code>#list .item(2)</code> 是第二个。</p>
+<p>它跟 CSS 选择器不是一套：<code>&gt;</code> <code>+</code> <code>~</code>、<code>[attr=值]</code>、<code>:active</code> 这些在 STML 里不认，写了选不到东西。</p>
+
+<h3>值从哪来</h3>
+<table>
+  <tr><th>写法</th><th>取到</th></tr>
+  <tr><td><code>from(#id)</code></td><td>这个控件的文字 / 输入值</td></tr>
+  <tr><td><code>from(#id 槽)</code></td><td>这个控件记着的某个状态</td></tr>
+  <tr><td><code>from(--名)</code></td><td>一个全局量</td></tr>
+  <tr><td><code>from(这条)</code></td><td>循环里的当前项，也可以写 <code>from(它)</code></td></tr>
+  <tr><td><code>from(选择器 槽)</code></td><td>同上，选择器换成 <code>.item</code> 这类也行</td></tr>
+  <tr><td><code>"引号里的话"</code></td><td>原样字符串</td></tr>
+</table>
+
+<h3>[set] 的槽</h3>
+<table>
+  <tr><th>槽</th><th>效果</th></tr>
+  <tr><td><code>text</code></td><td>写文字（<code>p</code> <code>h1</code> <code>button</code> 都算）</td></tr>
+  <tr><td><code>value</code></td><td>写输入框</td></tr>
+  <tr><td><code>src</code></td><td>换图片，值写 <code>assets/img/</code> 下的文件名</td></tr>
+  <tr><td><code>width</code> <code>height</code> <code>background</code> <code>background-color</code> <code>color</code> <code>font-size</code> <code>opacity</code> <code>display</code> <code>padding</code> <code>margin-top</code> <code>font-weight</code> <code>border-radius</code></td><td>直接改样式，值不用带单位就是 dp</td></tr>
+  <tr><td>随便起个名字，比如 <code>数</code> <code>开</code> <code>选中</code></td><td>记一个挂在控件上的状态：<code>[set #n 数 +1]</code> 自增，<code>[set #n 数 0]</code> 赋值，回来用 <code>from(#n 数)</code> 取</td></tr>
+</table>
+<p>带 <code>+</code> / <code>-</code> 开头就按加减算，不带就当赋值。状态的键是“控件 + 槽名”，不同控件同名互不干扰。</p>
+
+<h3>块</h3>
+<p><code>when</code> <code>if</code> <code>each</code> <code>logic</code> 是块，里面的指令缩进随便写（解析不看缩进，看 <code>[/…]</code> 收口）。<code>[if]</code> 里用 <code>[else]</code> 分叉。<code>[wait]</code> 是个断点：它前面的立刻跑，后面的等够时间再跑。</p>
+<pre><code>[when #pay click]
+[if from(#amount) &gt;= 10]
+  [set #tip text "够十块了"]
+[else]
+  [set #tip text "还差一点"]
+[/if]
+[wait 600]
+[go 结果页]
+[/when]</code></pre>
+
+<h3>全局量与公告页</h3>
+<p>全局量读是 <code>from(--名)</code>，写是 <code>[set : --名 值]</code>——注意冒号后面必须正好两个词：变量名、值。写成 <code>[set :名 值]</code> 会被当成“变量名叫值、内容空”，什么也不会发生。</p>
+<p>程序这一侧用 <code>setGlobal("名", 值)</code> 预置。公告就是走这条路：名字叫「公告」的全局量，被塞进你自己写的那一页里。</p>
+<pre><code>[[file:公告页]]
+&lt;div id="box"&gt;
+  &lt;h3&gt;公告&lt;/h3&gt;
+  &lt;p id="body"&gt;&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;stml&gt;
+[when load]
+[set #body text from(--公告)]
+&lt;/stml&gt;
+[[/file]]</code></pre>
+<p>同一页里还能拿到别的预置量、能把公告存成已读：<code>[save 公告已读 from(--公告)]</code>，下次进来 <code>[if from(--公告已读) = from(--公告)]</code> 就不用再弹。</p>
+
+<h3>服务器读写</h3>
+<pre><code>[read site:duiyu-api.wikidot.com page:存档 key:金币 into:#coin]
+[write site:duiyu-api.wikidot.com page:存档 key:金币 value:from(#coin)]
+[delete site:duiyu-api.wikidot.com page:存档 key:金币]</code></pre>
+<p>四个参数：<code>site:</code> 站点、<code>page:</code> 页面、<code>key:</code> 键、<code>into:</code> 读回来塞哪个控件 / <code>value:</code> 写什么。页面按 <code>键=值</code> 一行一条存。<code>site:</code> 不写默认 <code>duiyu-api.wikidot.com</code>。</p>
+<div class="note">写和删要登录态：先在同一站点的 <code>[[web:]]</code> 里登录过，请求才会带着那份身份。没登录就被拒，不会有“假成功”。</div>
+
+<h3>STML 和 JavaScript 怎么分</h3>
+<table>
+  <tr><th>要干的事</th><th>用哪个</th></tr>
+  <tr><td>点按钮改文字、显隐、切页、记状态</td><td>STML，一行一条</td></tr>
+  <tr><td>页面一进来就读服务器</td><td><code>[when load]</code> + <code>[read …]</code></td></tr>
+  <tr><td>算东西、拼字符串、处理 JSON</td><td><code>&lt;script&gt;</code>，Rhino 里写函数</td></tr>
+  <tr><td>要调 Java</td><td><code>&lt;script&gt;</code> 里 <code>go('java:方法名')</code>，或者 <code>[[java:]]</code> 里直接写</td></tr>
+</table>
+<p>两者能同时用，但不建议同一件事绑两遍——<code>[when #a click]</code> 和 <code>onTap('a', …)</code> 都写，点一次会跑两次。</p>
+
+<h3>坑</h3>
+<ul>
+  <li>状态每次进页面清空（预置的全局量除外）。要跨页、跨启动，用 <code>[save]</code> / <code>[load]</code>。</li>
+  <li>块忘了收口，后面的指令会被整段吞进块里，表现为“写了很多但只有第一段生效”。</li>
+  <li>STML 跑在 View 树建好之后，改的是运行时；要加节点用 <code>[add]</code>，别指望它改编译期结构。</li>
+  <li>选择器只认 <code>#id</code> <code>.类名</code> 标签，写 CSS 那套 <code>:first-child</code> 选不到。</li>
+  <li><code>[set]</code> 的槽名写错不会报错，会当成一个自定义状态悄悄存起来——表现是“字没变”。</li>
+</ul>
+
+<h2>四、脚本</h2>
 <p class="lead">Rhino，ES6 语法。没有 <code>XMLHttpRequest</code>，也没有完整 DOM，但常用的那套都做了适配。</p>
 <table>
   <tr><th>函数</th><th>作用</th></tr>
@@ -135,15 +257,15 @@ footer a{color:var(--dim)}
 </table>
 <p>DOM 那一套也能用：<code>getElementById</code> <code>querySelector(All)</code>、<code>classList</code>、<code>setAttribute</code>、<code>innerText</code>/<code>innerHTML</code>（可写，读回为空）、<code>offsetWidth</code> <code>getBoundingClientRect()</code>、<code>remove()</code> <code>focus()</code> <code>scrollTo()</code>、<code>localStorage</code>、<code>setTimeout</code>（切页自动清）。</p>
 
-<h2>四、Web 段</h2>
+<h2>五、Web 段</h2>
 <p>整段是完整 HTML，塞进 WebView，真 Chromium：<code>console</code>、<code>fetch</code>、<code>localStorage</code>、<code>CSS Grid</code> 全都能用。页面里用 <code>native.方法名()</code> 调回 Java；<code>duiyu://页面名</code> 会被拦下切页。</p>
 <div class="note">WebView 的 cookie 在产物内共享：先在 <code>[[web:]]</code> 里登录站点，<code>[[server]]</code> 的读写就能带着这份身份走。</div>
 
-<h2>五、Java 段</h2>
+<h2>六、Java 段</h2>
 <p><code>[[java:名]]</code> 注入 Main 类，<code>this</code> 就是 Activity，可以直接用 <code>toast()</code> <code>show()</code> <code>runNative()</code> <code>findViewById()</code> <code>setRequestedOrientation()</code> <code>runOnUiThread()</code>。带参写 <code>[[java:名:a,b]]</code>，生成 <code>String 名(String a, String b)</code>。方法体里有 <code>return</code> 就当返回字符串。</p>
 <p><code>[[root]]</code> 里声明字段要小心：模板已经有 <code>public static Main APP</code>，不要再声明 <code>APP</code>。</p>
 
-<h2>六、服务器段</h2>
+<h2>七、服务器段</h2>
 <p class="lead">用任意页面当存储，一行一个 <code>键=值</code>，客户端直接读、写、建、删，不用自己起后端。</p>
 <table>
   <tr><th>属性</th><th>作用</th></tr>
@@ -160,7 +282,7 @@ footer a{color:var(--dim)}
 [[server page=存档 k=金币 from=#coin text=保存]]</code></pre>
 <div class="note">写操作需要登录态：先在同一站点的 <code>[[web:]]</code> 里登录。失败会直接写“保存被拒（HTTP 403，需要登录）”，不吞错误。所有请求走单线程队列。</div>
 
-<h2>七、自定义引擎</h2>
+<h2>八、自定义引擎</h2>
 <p class="lead">页面段管的是界面；逐帧自绘的东西交给引擎，FN 编译只管把它装进 APK 并让它当入口。</p>
 <table>
   <tr><th>位置</th><th>内容</th><th>打包行为</th></tr>
@@ -176,7 +298,7 @@ footer a{color:var(--dim)}
 <p>限制：只吃 jar / dex / so / assets，<strong>不吃引擎自己的 <code>res</code> 资源</strong>。引擎如果引用自己的 <code>R.xxx</code>，得把资源改成 assets 或从 jar 内读。</p>
 <div class="note">能做到什么程度取决于你的引擎。一堆 jar、一组 so、一包 assets，加上打包、权限、签名和 <code>[[server]]</code> 后端，一个团队完全可以用它做一版自己的沙盒——地形、渲染、玩法全在引擎里，外面这层只管装机和联网。</div>
 
-<h2>八、模板</h2>
+<h2>九、模板</h2>
 <p class="lead">编译期展开，不进运行时。</p>
 <table>
   <tr><th>写法</th><th>作用</th></tr>
@@ -188,7 +310,7 @@ footer a{color:var(--dim)}
   <tr><td><code>\[\[</code></td><td>转义成字面 <code>[[</code></td></tr>
 </table>
 
-<h2>九、多文件与配置</h2>
+<h2>十、多文件与配置</h2>
 <p>项目就是一个文件夹，可以放多个 <code>.duiyu</code>，编译时全部合并。同目录用 <code>[[include:工具]]</code>，公共库放 <code>_global/</code> 用 <code>[[import:工具]]</code>。两个文件里有同名 Java 方法会报 <code>Duplicate method</code>。</p>
 <pre><code>name=桌面显示的名字
 pkg=包名后缀
@@ -204,7 +326,7 @@ alias=
 storepass=</code></pre>
 <p><code>pkg</code> 只写后缀就是 <code>com.duiyu.后缀</code>；<code>sbar</code> 支持 <code>跟随 / 黑 / 白 / 隐藏 / 隐藏标题 / #RRGGBB</code>；<code>keystore</code> 三件套填一次后每个包都用它签，覆盖升级不冲突。</p>
 
-<h2>十、编译</h2>
+<h2>十一、编译</h2>
 <p>一条流水线全在设备内：aapt2 打资源 → javac / ecj 编 Java → d8 转 dex → 打包 → 对齐 → 签名。</p>
 <ul>
   <li>不联网，不上传源码</li>
@@ -213,13 +335,13 @@ storepass=</code></pre>
   <li>图片进 <code>assets/img</code>，音视频进 <code>assets/media</code>，代码里直接读</li>
 </ul>
 
-<h2>十一、目前写不了的</h2>
+<h2>十二、目前写不了的</h2>
 <p class="lead">都是“怎么写”层面的，不是“能不能做”层面的——绝大多数有替代写法。</p>
 <table>
   <tr><th>项</th><th>现状</th><th>替代</th></tr>
   <tr><td><code>display:grid</code></td><td>不认</td><td>flex 或 <code>table</code></td></tr>
-  <tr><td><code>flex-wrap</code></td><td>不换行，放不下就压缩</td><td>提前分组，一组一个 div</td></tr>
-  <tr><td><code>overflow</code> 裁剪</td><td>不裁剪</td><td>控尺寸，别让内容溢出</td></tr>
+  <tr><td><code>flex-wrap</code></td><td>写得出，不生效：不会换行，放不下就压缩</td><td>提前分组，一组一个 div</td></tr>
+  <tr><td><code>overflow</code> 裁剪</td><td>写得出，不裁剪</td><td>控尺寸，别让内容溢出</td></tr>
   <tr><td><code>rowspan</code></td><td>不认</td><td>拆成多个 table</td></tr>
   <tr><td>百分比高度</td><td>只认 <code>100%</code></td><td>其他百分比按数值处理</td></tr>
   <tr><td><code>createElement</code> / <code>appendChild</code></td><td>空实现</td><td><code>innerHTML</code> 或编译期 <code>each</code> 展开</td></tr>
@@ -227,7 +349,7 @@ storepass=</code></pre>
 </table>
 <div class="note">需要完整 CSS、完整前端生态，就写 <code>[[web:]]</code> 段；需要逐帧自绘（重型 2D/3D、粒子、物理），就把引擎搬进 <code>engine/</code>。</div>
 
-<h2 id="download">十二、下载</h2>
+<h2 id="download">十三、下载</h2>
 <p>安卓 6.0 以上，直接装，不需要电脑。当前版本 0.9.43。</p>
 <p><a href="https://github.com/FeiNanShu/duiyu-guide/releases">releases</a> · <a href="./syntax.html">语法速查</a> · <a href="./">首页</a></p>
 <p class="lead">只有一个版本。</p>
